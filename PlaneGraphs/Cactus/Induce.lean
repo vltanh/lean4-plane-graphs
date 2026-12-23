@@ -36,6 +36,6 @@ theorem IsCactus.induce (hG : G.IsCactus) {s : Set V} (hs : (G.induce s).Connect
     have h' := congrArg (fun H : G.Subgraph => H.Adj (f a) (f b)) h
     simp only [Subgraph.map_adj, Relation.Map, hf.eq_iff, exists_eq_right_right,
       exists_eq_right] at h'
-    exact h' ▸ Iff.rfl
+    exact Iff.of_eq h'
 
 end SimpleGraph

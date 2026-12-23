@@ -46,10 +46,6 @@ namespace Complex
 
 variable {p a b : ℂ} {r : ℝ}
 
-private theorem ccwAngle_ofReal_mul {t : ℝ} (ht : 0 < t) (a b : ℂ) :
-    ccwAngle a (t * b) = ccwAngle a b := by
-  simp only [ccwAngle, mul_div_assoc, arg_ofReal_mul ht]
-
 private theorem one_lt_rank : 1 < Module.rank ℝ ℂ := by
   rw [rank_real_complex]
   norm_num
@@ -100,7 +96,7 @@ theorem isPreconnected_compl_insert_sector (hr : 0 < r) :
       · have : (t : ℂ) * (y - p) = 0 := by linear_combination h
         exact mul_ne_zero (ofReal_ne_zero.2 ht0.ne') hyp' this
       · obtain ⟨-, -, h₁, h₂⟩ := h
-        simp only [add_sub_cancel_left, ccwAngle_ofReal_mul ht0] at h₁ h₂
+        simp only [add_sub_cancel_left, ccwAngle_mul_ofReal_right ht0] at h₁ h₂
         exact Or.inr ⟨hyb, hyp, h₁, h₂⟩
     have hLc : IsPreconnected L := isPreconnected_Ici.image _ (by fun_prop)
     have hmeet : p + ((r / ‖y - p‖ : ℝ) : ℂ) * (y - p) ∈ L ∩ (ball p r)ᶜ := by
