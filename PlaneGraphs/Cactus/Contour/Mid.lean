@@ -5,11 +5,11 @@ public import PlaneGraphs.Cactus.Contour.Inside
 /-! # The contour near the middle of an edge, and the cross-cut of a bridge
 
 Near the middle `c` of the edge of a dart of the outer face walk, in the frame `c + e ζ` of the unit
-direction `e` of the edge, the drawing is the line `Im ζ = 0` and the contour is made of the offset
-segments `Im ζ = ± ε` of the darts of the edge that the outer face walk passes. The segment across a
-bridge at its middle, between its two offset segments, meets the contour in its ends and the drawing
-in the middle of the bridge, lies inside the contour otherwise, and is the line through the middle
-perpendicular to the bridge.
+direction `e` of the edge, the drawing is the line `Im ζ = 0`, and the perpendicular through the
+middle meets the contour only at the heights `± ε`. The segment across a bridge at its middle,
+between its two offset segments, meets the contour in its ends and the drawing in the middle of the
+bridge, lies inside the contour otherwise, and is the line through the middle perpendicular to the
+bridge.
 
 * `SimpleGraph.PlaneDrawing.IsContourScale.mid_mem_image`,
   `SimpleGraph.PlaneDrawing.IsContourScale.mid_mem_contour`: the drawing and the contour near the

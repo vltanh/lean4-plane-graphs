@@ -16,6 +16,11 @@ from them: near each middle, the cross-cut is the perpendicular line.
 * `SimpleGraph.PlaneDrawing.IsContourScale.exists_inner_side`: the inner side of an edge of a cycle.
 * `SimpleGraph.PlaneDrawing.IsContourScale.crossCut_cycle`: the cross-cut through two edges of a
   cycle.
+
+## References
+
+* An arc inside the image of a path between distinct points is ContinuumTheory's
+  `Path.exists_isArc_subset_range`.
 -/
 
 @[expose] public noncomputable section
