@@ -170,6 +170,17 @@ theorem arg_corner_lt {γ ε t : ℝ} (h0 : 0 < γ) (hε : 0 < ε)
     (div_le_iff₀ hs).1 (by rwa [mul_div_assoc])
   linarith
 
+theorem norm_corner_le {ε t : ℝ} (ht : 0 ≤ t) (hε : 0 ≤ ε) : ‖(t : ℂ) + ε * I‖ ≤ t + ε := by
+  refine (norm_add_le _ _).trans (le_of_eq ?_)
+  rw [norm_real, norm_mul, norm_real, norm_I, mul_one, Real.norm_of_nonneg ht,
+    Real.norm_of_nonneg hε]
+
+theorem norm_corner_sub (ε t : ℝ) : ‖(t : ℂ) - ε * I‖ = ‖(t : ℂ) + ε * I‖ := by
+  rw [← norm_conj]
+  congr 1
+  simp only [map_sub, map_mul, conj_ofReal, conj_I]
+  ring
+
 theorem conj_corner (ε t : ℝ) :
     (t : ℂ) - ε * I = ‖(t : ℂ) + ε * I‖ * exp (-(arg ((t : ℂ) + ε * I)) * I) := by
   have h := congrArg (starRingEnd ℂ) (norm_mul_exp_arg_mul_I ((t : ℂ) + ε * I))
@@ -356,8 +367,9 @@ theorem cornerIn_eq_cornerOut (hu : G.Adj v u) (ε : ℝ) (h : D.gapAngle v u �
 
 theorem cornerOut_eq (hu : G.Adj v u) (ε : ℝ) :
     D.cornerOut ε v u = D.pos v + D.udir v u *
-      (exp (D.gapAngle v u * I) * (ε * cornerCot (D.gapAngle v u) - ε * I)) := by
+      (exp (D.gapAngle v u * I) * ((ε * cornerCot (D.gapAngle v u) : ℝ) - ε * I)) := by
   rw [cornerOut, D.udir_nextCCW hu]
+  push_cast
   ring
 
 theorem cornerIn_eq (ε : ℝ) (v u : V) :
