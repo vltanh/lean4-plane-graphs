@@ -228,6 +228,28 @@ theorem corner_eq_of_arc_eq_tail {γ ε t' φ : ℝ} (hε : 0 < ε) (ht' : ε * 
   rw [ht0] at ht'
   exact (mul_eq_zero.1 (le_antisymm ht' this)).resolve_left hε.ne'
 
+/-- The segment from the vertex to the end of the offset segment of the incoming dart meets the
+start of the offset segment of the outgoing dart only at the corner point. -/
+theorem corner_eq_of_ray_eq_tail {γ ε s l : ℝ} (h0 : 0 < γ) (h2 : γ ≤ 2 * π) (hε : 0 < ε)
+    (hl : 0 ≤ l) (hs : ε * cornerCot γ ≤ s)
+    (h : exp (γ * I) * (s - ε * I) = l * ((ε * cornerCot γ : ℝ) + ε * I)) :
+    γ ≤ π ∧ s = ε * cornerCot γ := by
+  have hcs := Real.cos_sq_add_sin_sq (γ / 2)
+  rw [exp_gap_eq] at h
+  set c := Real.cos (γ / 2)
+  set s₀ := Real.sin (γ / 2)
+  have hre := congrArg re h
+  have him := congrArg im h
+  simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
+    add_zero, add_im, mul_im, zero_add, sub_re, sub_im, pow_two, zero_sub, mul_neg,
+    sub_zero] at hre him
+  have key : -(ε * c - s * s₀) = l * (ε * c - ε * cornerCot γ * s₀) := by
+    linear_combination c * him - s₀ * hre - (s₀ * s - c * ε) * hcs
+  have h1 := corner_height_nonpos h0 h2 hε hs
+  have h3 := corner_height_nonpos h0 h2 hε le_rfl
+  have h4 : l * (ε * c - ε * cornerCot γ * s₀) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hl h3
+  exact corner_height_eq_zero h0 h2 hε hs (by linarith)
+
 /-- A point `t + ε i` at distance `ε` from the vertex is the foot `ε i`. -/
 theorem eq_zero_of_norm_corner_eq {ε t : ℝ} (h : ‖(t : ℂ) + ε * I‖ = ε) : t = 0 := by
   have hn := congrArg (· ^ 2) h
