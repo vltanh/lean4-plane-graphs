@@ -21,6 +21,11 @@ another branch vertex.
 * `SimpleGraph.IsCactus.isEmpty_subdivision_complete`,
   `SimpleGraph.IsCactus.isEmpty_subdivision_bipartite`: a cactus has no subdivision of `K₅` or of
   `K₃,₃`.
+
+## References
+
+* K. Kuratowski, *Sur le problème des courbes gauches en topologie*, Fund. Math. 15 (1930),
+  271-283: subdivisions of `K₅` and `K₃,₃`.
 -/
 
 @[expose] public section

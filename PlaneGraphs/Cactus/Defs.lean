@@ -8,12 +8,16 @@ A cactus is a connected graph in which every edge lies on at most one cycle; equ
 cycles with distinct subgraphs share at most one vertex.
 
 * `SimpleGraph.IsCactus`.
-* `SimpleGraph.isCactus_iff_subsingleton_inter`: the characterization by common vertices.
-* `SimpleGraph.IsCactus.subsingleton_inter`: the proof goes through a cycle formed by an edge of
-  one cycle and a path that avoids it, made of parts of both cycles.
+* `SimpleGraph.IsCactus.subsingleton_inter`, `SimpleGraph.isCactus_iff_subsingleton_inter`: the
+  characterization by common vertices.
 * `SimpleGraph.PlaneDrawing.IsRegular.exists_gap_subset_inside`: in a regular drawing, the two
   edges of a cycle at a vertex are consecutive in the counterclockwise order, and the gap between
   them that lies inside the cycle meets no point of the drawing.
+
+## References
+
+* F. Harary, G. E. Uhlenbeck, *On the number of Husimi trees, I*, Proc. Nat. Acad. Sci. U.S.A. 39
+  (1953), 315-322: cactus graphs.
 -/
 
 @[expose] public section
