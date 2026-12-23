@@ -1,7 +1,7 @@
 name = "PlaneGraphs"
 version = "0.1.0"
 description = "Plane drawings of graphs: straight-line drawings, cycles as Jordan curves, cactus graphs and their contours"
-defaultTargets = ["PlaneGraphs"]
+defaultTargets = ["PlaneGraphs", "Palomar"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -23,3 +23,11 @@ path = "../lean4-continuum-theory"
 [[lean_lib]]
 name = "PlaneGraphs"
 globs = ["PlaneGraphs.*"]
+
+# Last: Lake gives a module to the last library whose patterns match it. The Challenge and the
+# Solution of each Palomar entry, as the modules `CactusDrawings.Challenge` and
+# `CactusDrawings.Solution` of the source directory `palomar/`.
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+roots = ["CactusDrawings.Challenge", "CactusDrawings.Solution"]

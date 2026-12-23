@@ -36,6 +36,7 @@ import all PlaneGraphs.Topology.CrossCut
 import all PlaneGraphs.Topology.Inside
 import all PlaneGraphs.Topology.Sector
 import all PlaneGraphs.Topology.SectorComplement
+import all CactusDrawings.Solution
 
 /-!
 # Axiom audit
@@ -47,7 +48,8 @@ auxiliary ones: the run fails if one depends on an axiom other than Lean's stand
 `Classical.choice` and `Quot.sound`. A `sorry` shows up as the axiom `sorryAx`, and fails the run
 too (`allowSorry := false`); with `allowSorry := true`, for work in progress, the declarations that
 depend on `sorryAx` are listed instead. (The Challenges in `palomar/`, whose theorems are stated
-with `sorry`, are not imported.) Prints the axioms on which the main theorems depend.
+with `sorry`, are not imported.) Prints the axioms on which the main theorems and the theorems of
+the Solutions depend.
 -/
 
 open Lean Elab Command
@@ -60,7 +62,8 @@ meta def allowSorry : Bool := false
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-/-- The main theorems of the library. -/
+/-- The main theorems of the library, and the theorems of the Challenges in `palomar/`, as proved in
+the Solutions. -/
 meta def mainResults : List Name :=
   [``SimpleGraph.IsCactus.exists_isRegular_image_subset_wedge,
    ``SimpleGraph.IsCactus.exists_isRegular,
@@ -71,11 +74,17 @@ meta def mainResults : List Name :=
    ``Janiszewski.IsSimpleClosedCurve.exists_split_inside,
    ``SimpleGraph.isCactus_iff_subsingleton_inter,
    ``SimpleGraph.IsCactus.isEmpty_subdivision_complete,
-   ``SimpleGraph.IsCactus.isEmpty_subdivision_bipartite]
+   ``SimpleGraph.IsCactus.isEmpty_subdivision_bipartite,
+   ``CactusDrawingsChallenge.isCactus_iff_subsingleton_inter,
+   ``CactusDrawingsChallenge.exists_isRegular_image_subset_wedge,
+   ``CactusDrawingsChallenge.isOuterDart_of_isBridge,
+   ``CactusDrawingsChallenge.isOuterDart_iff_not_isOuterDart,
+   ``CactusDrawingsChallenge.nonempty_outerTour,
+   ``CactusDrawingsChallenge.exists_contour]
 
 /-- Whether `m` is a module of the library or a Solution of `palomar/`. -/
 meta def isLibraryModule (m : Name) : Bool :=
-  [`PlaneGraphs].any (·.isPrefixOf m)
+  [`PlaneGraphs, `CactusDrawings.Solution].any (·.isPrefixOf m)
 
 /-- The constants declared in the library and in the Solutions. -/
 meta def libraryConstants (env : Environment) : Array Name := Id.run do

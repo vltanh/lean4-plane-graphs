@@ -1,0 +1,268 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Straight-line drawings of cactus graphs in Lean: regular drawings inside a wedge, the outer face walk and a Jordan curve around the drawing"
+  description: >-
+    Lean 4 proofs, from Mathlib and the Jordan curve theorem of the library ContinuumTheory, of
+    theorems on straight-line drawings of cactus graphs in the plane. A cactus is a connected
+    graph in which every edge lies on at most one cycle, or equivalently in which two cycles share
+    at most one vertex. A drawing is regular when no vertex and no point of an edge lies inside a
+    cycle.
+
+
+    Every finite cactus has a regular straight-line drawing with a given vertex at a given point
+    and everything else inside a given open wedge at that point, of any opening angle less than
+    pi and any radius. In a regular drawing, both darts of a bridge and exactly one dart of each
+    edge of a cycle are outer, and the outer darts form a single orbit of the face permutation of
+    the rotation system: the outer face walk. For every epsilon > 0 there is a simple closed
+    curve within epsilon of the drawing that misses it, lies outside every cycle, and has the
+    drawing and the inside of every cycle in its inside.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.CO", "math.GT"]
+  msc2020: ["05C10", "05C62", "05C38", "57M15"]
+
+sources:
+  - title: "Regular straight-line drawings of finite cactus graphs inside a wedge, their outer face walks, and Jordan curves around them"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      The statements and the proofs are those of the library PlaneGraphs. The drawing is built by
+      induction on the number of vertices, splitting the graph at a bridge or at the two edges of
+      a cycle at a vertex and gluing drawings of the parts placed in regions described by linear
+      inequalities. The outer face walk is the orbit of an outer dart under the face permutation.
+      The curve is the contour at distance epsilon along the outer face walk: offset segments
+      parallel to the edges and arcs of radius epsilon around the vertices.
+  - title: "On the number of Husimi trees, I"
+    authors:
+      - "Frank Harary"
+      - "George E. Uhlenbeck"
+    id: "Proc. Natl. Acad. Sci. USA 39 (1953), 315-322"
+    type: "paper"
+    location: "https://doi.org/10.1073/pnas.39.4.315"
+    relationship: "background"
+    note: >-
+      Cactus graphs, under the name of Husimi trees. Cited for the notion; not read for this
+      entry.
+    author_endorsement: "n/a"
+  - title: "A combinatorial representation for polyhedral surfaces"
+    authors:
+      - "Jack Edmonds"
+    id: "Notices Amer. Math. Soc. 7 (1960), 646 (abstract)"
+    type: "abstract"
+    relationship: "background"
+    note: >-
+      The faces of an embedded graph as the orbits of the face permutation of its rotation
+      system. Cited for the notion; not read for this entry. The outer face walk is proved
+      here for regular drawings of cactus graphs only, by an argument of the library.
+    author_endorsement: "n/a"
+  - title: "Graphs on Surfaces"
+    authors:
+      - "Bojan Mohar"
+      - "Carsten Thomassen"
+    id: "Johns Hopkins University Press, 2001, Zbl 0979.05002"
+    type: "book"
+    location: "https://zbmath.org/?q=an:0979.05002"
+    relationship: "background"
+    note: >-
+      Rotation systems and the face traversal procedure. Cited for the notions; not read for
+      this entry.
+    author_endorsement: "n/a"
+  - title: "HOL Light, Multivariate/paths.ml: the definitions inside and outside"
+    authors:
+      - "John Harrison"
+    type: "formalization"
+    location: "https://github.com/jrh13/hol-light/blob/a2a2741e6cb8cb6e1c1cc1170e877b31132d3f89/Multivariate/paths.ml#L15173"
+    relationship: "background"
+    note: >-
+      The inside and the outside of a set are defined as there: the points off the set whose
+      component in its complement is bounded, or unbounded. No code is used.
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/vltanh/lean4-continuum-theory"
+    relationship: "builds-on"
+    note: >-
+      Lean 4, by the same maintainer. The Solution uses its Jordan curve theorem
+      (exists_compl_range_circle_eq_union), its theorem on theta curves
+      (Janiszewski.IsCut.exists_isSplit), its arcs and simple closed curves, and its arcs inside
+      paths. Pinned at commit [to be filled: the commit of lean4-continuum-theory that the
+      lakefile requires once it is required by git].
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "independent"
+    note: >-
+      Lean 4 (commit 6dd67a89). PaperLib/Combinatorics/PlanarIncidence/StraightLineRotation:
+      straight-line planar drawings in the complex plane and their counterclockwise rotation
+      scheme; PaperLib/Combinatorics/CactusGraph: cactus graphs; Outerplanar/Blocks: finite cacti
+      are outerplanar, in the sense of excluded minors. Regular drawings, outer face walks and
+      contours were not seen there. (Search of 23 December 2026; read as text, not built. No code
+      of it is used.)
+  - id: "https://github.com/formal-phylogenetics/lean4-nanuq"
+    relationship: "independent"
+    note: >-
+      Lean 4 (commit 77547226). Nanuq/Basic/Planar: polygonal plane drawings in the complex plane,
+      their faces and outer face, and Euler's formula, after Diestel's Graph Theory, Section 4.2.
+      Cactus graphs were not seen there. (Search of 23 December 2026; read as text, not built.
+      No code of it is used.)
+  - id: "https://github.com/kim-em/five-minus-epsilon"
+    relationship: "independent"
+    note: >-
+      Lean 4, registered as PALOMAR-2026-12-23-000092. Planarity as a drawing by simple arcs in
+      the real plane (lean/FiveMinus/Drawing.lean). (Search of 23 December 2026; read as text, not
+      built. No code of it is used.)
+  - id: "https://github.com/jtraverso/kuratowski"
+    relationship: "independent"
+    note: >-
+      Lean 4, registered as PALOMAR-2026-10-15-000018. Kuratowski's theorem, for planarity
+      defined by rotation systems of genus zero; its README says that the equivalence with
+      topological embeddings is not formalized. (Search of 23 December 2026; README read, not
+      built. No code of it is used.)
+  - id: "https://github.com/Maokami/kuratowski-lean"
+    relationship: "independent"
+    note: >-
+      Lean 4 (commit 1c550f9c). Both directions of Kuratowski's theorem for planarity defined by
+      rotation systems. (Search of 23 December 2026; README read, not built. No code of it is
+      used.)
+  - id: "https://github.com/ZihuiBai/planar-graph-theory-lean"
+    relationship: "independent"
+    note: >-
+      Lean 4 (commit c5d326ec). The five colour theorem, Kuratowski's theorem, Tutte's peripheral
+      cycles and Whitney's uniqueness theorem, for planarity defined by rotation systems; its
+      README says that a topological embedding in the sphere gives combinatorial planarity.
+      (Search of 23 December 2026; README read, not built. No code of it is used.)
+  - id: "https://www.isa-afp.org/entries/Planarity_Certificates.html"
+    relationship: "independent"
+    note: >-
+      Isabelle/HOL, by L. Noschinski (2015). Planarity by combinatorial maps, and that
+      Kuratowski's theorem implies combinatorial planarity. (Search of 23 December 2026; the entry
+      page read. No code of it is used.)
+  - id: "https://github.com/math-comp/fourcolor"
+    relationship: "independent"
+    note: >-
+      Rocq (Coq). G. Gonthier's proof of the four colour theorem, with planar maps as hypermaps
+      and maps of the real plane. (Search of 23 December 2026; not read beyond its description.
+      No code of it is used.)
+  - id: "https://github.com/rkirov/jordan_pick"
+    relationship: "independent"
+    note: >-
+      Lean 4, registered as PALOMAR-2026-08-19-000001. The Jordan curve theorem. (Search of 23
+      December 2026; not built. No code of it is used.)
+  - id: "https://github.com/jrh13/hol-light"
+    relationship: "independent"
+    note: >-
+      HOL Light. The Jordan curve theorem (JORDAN_CURVE_THEOREM in Multivariate/paths.ml) and the
+      definitions inside and outside (same file). (Search of 23 December 2026; read as text. No
+      code of it is used.)
+
+status:
+  scope: >-
+    Formalized (the theorems that Comparator checks): the characterization of cactus graphs by
+    cycles sharing at most one vertex; regular straight-line drawings of finite cactus graphs
+    inside any open wedge of angle less than pi; the outer darts of bridges and of edges of
+    cycles; the existence of the outer face walk of a regular drawing of a finite cactus with at
+    least two vertices; a simple closed curve within any epsilon > 0 of such a drawing, off it and
+    outside every cycle, with the drawing and the insides of the cycles in its inside.
+
+
+    Not formalized: Fary's theorem and Kuratowski's theorem for planar graphs in general (the
+    library proves only that a cactus has no subdivision of K5 or K3,3, which is not in this
+    entry); drawings of graphs other than cactus graphs. The library's explicit description of
+    the curve (offset segments and arcs, marked points, cross-cuts through the bridges and the
+    pairs of edges of a cycle) is not part of this entry.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6", "claude-opus-5-5"]
+      framework: "Claude Code (Claude Agent SDK); 2.1.335 for this entry"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper, version
+        4.8.2, [to be filled: commit]); Claude Code sessions and sub-agents that wrote the
+        statements and the proofs of the library; the number of agents was not tracked for this
+        library alone. This entry by one agent. Lean v4.37.0-rc1, Mathlib v4.37.0-rc1.
+      cost:
+        wall_time: >-
+          [to be filled: the elapsed time from the first commit of the library to the submitted
+          commit, from the git log]; agent time not tracked
+        spend_usd: "not tracked"
+        hardware: "local machine (32 threads, 62 GB RAM) and API"
+      prompting_notes: >-
+        Instructions: general mathematics in Mathlib's style, no sorry, axiom or native_decide,
+        proofs cheap for an external kernel, every deviation recorded.
+  spend_usd: "not tracked"
+  notes: >-
+    The AI systems wrote the code and the documents. No person has reviewed the statements or
+    the proofs; Lean has checked the proofs. The README of the repository lists the sources and
+    the related formalizations.
+
+fidelity:
+  divergences: >-
+    The results are stated as the library proves them, in its own terms: drawings are
+    straight-line drawings in the complex plane; a drawing is regular when no point of it lies
+    inside the polygon of a cycle; a dart is outer when no gap after it at its head, of any
+    radius, lies inside a cycle through its edge. The theorem on the curve around the drawing
+    is stated by the properties of the curve, not by the library's construction of it, and for
+    graphs with at least two vertices, as are the outer face walks (a graph with one vertex has
+    no dart).
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Claude Opus 5.5 (the agent that prepared this entry)"
+  notes: >-
+    No human review and no independent review. The agent that prepared the entry compared the
+    statements of the Challenge with those of the library, from which the Solution proves them
+    directly.
+
+alignment:
+  namespace: "CactusDrawingsChallenge"
+  statements:
+    - source: "The notion of a cactus (Harary and Uhlenbeck 1953)"
+      lean: "CactusDrawingsChallenge.isCactus_iff_subsingleton_inter"
+      module: "CactusDrawings.Challenge"
+      status: "proved"
+      note: >-
+        Ties the definition (every edge on at most one cycle) to the form in which two cycles
+        share at most one vertex.
+    - source: "Original result"
+      lean: "CactusDrawingsChallenge.exists_isRegular_image_subset_wedge"
+      module: "CactusDrawings.Challenge"
+      status: "proved"
+      note: >-
+        Opening angle in (0, pi), any radius, any direction; the given vertex at the apex.
+    - source: "Original result"
+      lean: "CactusDrawingsChallenge.isOuterDart_of_isBridge"
+      module: "CactusDrawings.Challenge"
+      status: "proved"
+      note: >-
+        For every drawing of a finite graph.
+    - source: "Original result"
+      lean: "CactusDrawingsChallenge.isOuterDart_iff_not_isOuterDart"
+      module: "CactusDrawings.Challenge"
+      status: "proved"
+      note: >-
+        For regular drawings of cactus graphs.
+    - source: "Original result; faces as orbits of the face permutation (Edmonds 1960)"
+      lean: "CactusDrawingsChallenge.nonempty_outerTour"
+      module: "CactusDrawings.Challenge"
+      status: "proved"
+      note: >-
+        For regular drawings of finite cactus graphs with at least two vertices.
+    - source: "Original result"
+      lean: "CactusDrawingsChallenge.exists_contour"
+      module: "CactusDrawings.Challenge"
+      status: "proved"
+      note: >-
+        For regular drawings of finite cactus graphs with at least two vertices.
+
+acknowledgements: >-
+  Mathlib; ContinuumTheory; Lean's Comparator and the NanoDa kernel; Palomar's validation scripts.

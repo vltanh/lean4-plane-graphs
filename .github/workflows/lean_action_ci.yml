@@ -32,6 +32,8 @@ jobs:
       # It fails on any `sorry` and on any other axiom than the standard ones.
       - name: Audit axioms
         run: lake env lean scripts/Audit.lean
+      - name: Check that the Challenges' copies of the definitions are current
+        run: python3 scripts/sync_challenge_defs.py --check
       - name: Check that the documents' links to the code are current
         run: python3 scripts/linkify_docs.py --check
       - name: Check the Markdown tables

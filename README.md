@@ -9,8 +9,8 @@ Jordan curve theorem of [ContinuumTheory](https://github.com/vltanh/lean4-contin
 - cactus graphs: their characterization, their splits at bridges and cycles, and the absence of
   subdivisions of `K₅` and `K₃,₃`;
 - regular drawings of finite cactus graphs inside any wedge, their outer face walk, and the contour
-  at distance `ε` along it, a Jordan curve around the drawing with cross-cuts through the cuts of the
-  graph.
+  at distance `ε` along it, a Jordan curve around the drawing with cross-cuts through the bridges
+  and through the pairs of edges of a cycle.
 
 **Status.** Every result below is proved. The library builds with no `sorry` and no axiom beyond
 Lean's standard [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound); [`scripts/Audit.lean`](scripts/Audit.lean) checks this for
@@ -93,6 +93,26 @@ contour at distance `ε` has the properties [`SimpleGraph.PlaneDrawing.ContourPr
 | It is made of the offset segments of the outer darts and of arcs of radius `ε` around the vertices | the fields `offsetSeg_eq` and `cornerArc_subset` of the structure | [`Cactus/Contour/Main`](PlaneGraphs/Cactus/Contour/Main.lean) |
 | Each vertex `v` has a point `markPoint v` on it, injective in `v`, and the segment from `v` to it meets the contour only there and the drawing only in `v` | [`SimpleGraph.PlaneDrawing.IsContourScale.segment_markPoint_inter_contour`](PlaneGraphs/Cactus/Contour/Mark.lean#L213), [`SimpleGraph.PlaneDrawing.IsContourScale.segment_markPoint_inter_image`](PlaneGraphs/Cactus/Contour/Mark.lean#L221) | [`Cactus/Contour/Mark`](PlaneGraphs/Cactus/Contour/Mark.lean) |
 | Cross-cuts: the segment across a bridge at its middle, and for two edges of a cycle an arc across both through the inside of the cycle; each meets the contour in its ends, lies inside it otherwise, meets the drawing in the middles of the edges, and is the perpendicular to each edge near its middle | [`SimpleGraph.PlaneDrawing.IsContourScale.crossCut_bridge`](PlaneGraphs/Cactus/Contour/Mid.lean#L326), [`SimpleGraph.PlaneDrawing.IsContourScale.crossCut_cycle`](PlaneGraphs/Cactus/Contour/CrossCut.lean#L344) | [`Cactus/Contour/Mid`](PlaneGraphs/Cactus/Contour/Mid.lean), [`Cactus/Contour/CrossCut`](PlaneGraphs/Cactus/Contour/CrossCut.lean) |
+
+## Palomar
+
+The headline theorems are packaged for the [Palomar registry](https://palomar-registry.org), to which they have
+not been submitted. The entry is the directory [`palomar/CactusDrawings/`](palomar/CactusDrawings):
+
+- `Challenge.lean` states the theorems, with `sorry` proofs and the definitions they need, importing only
+  Mathlib;
+- `Solution.lean` proves the same statements from the library;
+- `comparator.json` configures Comparator, which checks that the Solution proves the Challenge;
+- `formalization.yaml` is the metadata (sources, scope, related formalizations).
+
+| Entry | Theorems | Files |
+| --- | --- | --- |
+| [`palomar/CactusDrawings`](palomar/CactusDrawings) | the characterization of cactus graphs, regular drawings inside a wedge, the outer darts of bridges and of edges of cycles, the outer face walk, a simple closed curve within `ε` of the drawing with the drawing and the insides of the cycles in its inside | [`Challenge.lean`](palomar/CactusDrawings/Challenge.lean), [`Solution.lean`](palomar/CactusDrawings/Solution.lean), [`comparator.json`](palomar/CactusDrawings/comparator.json), [`formalization.yaml`](palomar/CactusDrawings/formalization.yaml) |
+
+The definitions in the Challenge are copies of definitions of the library, made by
+[`scripts/sync_challenge_defs.py`](scripts/sync_challenge_defs.py). Comparator runs by
+`lake env lake comparator --config=palomar/CactusDrawings/comparator.json`, and the workflow
+[`palomar_preflight_cactus_drawings.yml`](.github/workflows/palomar_preflight_cactus_drawings.yml) runs Palomar's verification on demand, once the repository is public.
 
 ## Method
 
@@ -208,7 +228,8 @@ or everything by `import PlaneGraphs`.
 | [`PlaneGraphs/Cactus`](PlaneGraphs/Cactus) | cactus graphs, their splits, drawings inside a wedge, the outer face walk |
 | [`PlaneGraphs/Cactus/Contour`](PlaneGraphs/Cactus/Contour) | the contour at distance `ε` and its properties |
 | [`PlaneGraphs/Subdivision.lean`](PlaneGraphs/Subdivision.lean) | subdivisions of graphs |
-| [`scripts`](scripts) | the axiom audit, the links of the documents, the tables |
+| [`palomar`](palomar) | the Palomar entry |
+| [`scripts`](scripts) | the axiom audit, the links of the documents, the tables, the copies of the definitions in the Challenge |
 
 To build and check the repository:
 
@@ -216,6 +237,7 @@ To build and check the repository:
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+python3 scripts/sync_challenge_defs.py --check
 python3 scripts/linkify_docs.py --check
 python3 scripts/check_md_tables.py README.md
 ```

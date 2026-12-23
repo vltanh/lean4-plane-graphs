@@ -1,0 +1,15 @@
+{
+  "challenge_module": "CactusDrawings.Challenge",
+  "solution_module": "CactusDrawings.Solution",
+  "theorem_names": [
+    "CactusDrawingsChallenge.isCactus_iff_subsingleton_inter",
+    "CactusDrawingsChallenge.exists_isRegular_image_subset_wedge",
+    "CactusDrawingsChallenge.isOuterDart_of_isBridge",
+    "CactusDrawingsChallenge.isOuterDart_iff_not_isOuterDart",
+    "CactusDrawingsChallenge.nonempty_outerTour",
+    "CactusDrawingsChallenge.exists_contour"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
