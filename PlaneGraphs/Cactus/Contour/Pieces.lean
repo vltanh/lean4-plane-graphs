@@ -21,9 +21,9 @@ compared with the separation constants of the drawing:
 * `SimpleGraph.PlaneDrawing.offsetSeg_eq_head`, `offsetSeg_eq_tail`: the offset segment in the
   frames of its head and of its tail.
 * `SimpleGraph.PlaneDrawing.IsContourScale.mem_contourPiece_ball`: the pieces near a vertex.
-* `SimpleGraph.PlaneDrawing.isArc_contourPiece`: a piece is an arc.
-* `SimpleGraph.PlaneDrawing.contourPiece_inter_offsetSeg_succ`: consecutive pieces meet only in
-  the corner point between them.
+* `SimpleGraph.PlaneDrawing.IsContourScale.isArc_contourPiece`: a piece is an arc.
+* `SimpleGraph.PlaneDrawing.IsContourScale.contourPiece_inter_offsetSeg_succ`: consecutive pieces
+  meet only in the corner point between them.
 -/
 
 @[expose] public noncomputable section

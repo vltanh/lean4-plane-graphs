@@ -201,4 +201,28 @@ theorem IsContourScale.markPoint_injective [Nontrivial V] (hG : G.IsCactus) (hD 
   have := dist_triangle_left (D.pos v) (D.pos w) (D.markPoint T ε w)
   linarith [hs.pos]
 
+omit hs in
+theorem markPoint_mem_contour [Nontrivial V] (hG : G.IsCactus) (hD : D.IsRegular)
+    (v : V) : D.markPoint T ε v ∈ D.contour T ε := by
+  obtain ⟨k, hk, heq⟩ := markPoint_eq_of_exists (ε := ε) (T.exists_snd_eq hG hD v)
+  rw [heq, ← hk]
+  rw [contour_eq_iUnion, mem_iUnion]
+  exact ⟨k, Or.inl (right_mem_segment ℝ _ _)⟩
+
+/-- The segment from a vertex to its marked point meets the contour only in the marked point. -/
+theorem IsContourScale.segment_markPoint_inter_contour [Nontrivial V] (hG : G.IsCactus)
+    (hD : D.IsRegular) (v : V) :
+    segment ℝ (D.pos v) (D.markPoint T ε v) ∩ D.contour T ε = {D.markPoint T ε v} := by
+  obtain ⟨k, hk, heq⟩ := markPoint_eq_of_exists (ε := ε) (T.exists_snd_eq hG hD v)
+  rw [heq, ← hk]
+  exact hs.segment_cornerIn_inter_contour k
+
+/-- The segment from a vertex to its marked point meets the drawing only in the vertex. -/
+theorem IsContourScale.segment_markPoint_inter_image [Nontrivial V] (hG : G.IsCactus)
+    (hD : D.IsRegular) (v : V) :
+    segment ℝ (D.pos v) (D.markPoint T ε v) ∩ D.image = {D.pos v} := by
+  obtain ⟨k, hk, heq⟩ := markPoint_eq_of_exists (ε := ε) (T.exists_snd_eq hG hD v)
+  rw [heq, ← hk]
+  exact hs.segment_cornerIn_inter_image k
+
 end SimpleGraph.PlaneDrawing

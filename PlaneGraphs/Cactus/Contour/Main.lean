@@ -1,6 +1,6 @@
 module
 
-public import PlaneGraphs.Cactus.Contour.Defs
+public import PlaneGraphs.Cactus.Contour.CrossCut
 
 /-! # The contour of a regular drawing of a cactus is a Jordan curve around it
 
@@ -109,6 +109,67 @@ face walk, the contour at distance `ε` has the properties `ContourProperties` f
 enough `ε > 0`. -/
 theorem IsRegular.exists_contourProperties (hG : G.IsCactus) (hD : D.IsRegular) [Nontrivial V]
     (T : D.OuterTour) : ∃ ε₀ > 0, ∀ ε, 0 < ε → ε < ε₀ → D.ContourProperties T ε := by
-  sorry
+  obtain ⟨r, δ, hsep⟩ := D.exists_isSeparation
+  obtain ⟨ε₀, hε₀, h⟩ := hsep.exists_isContourScale
+  refine ⟨ε₀, hε₀, fun ε hε hεε₀ => ?_⟩
+  have hs := h ε hε hεε₀
+  refine
+    { isSimpleClosedCurve := hs.isSimpleClosedCurve
+      exists_circle := hs.isSimpleClosedCurve.exists_circle
+      disjoint_image := hs.disjoint_image
+      image_subset_inside := hs.image_subset_inside hG
+      inside_subset_inside := fun _ _ hc => hs.inside_subset_inside hG hc
+      subset_outside := fun _ c _ => hs.contour_subset_outside hG c
+      offsetSeg_eq := fun k => ?_
+      cornerArc_subset := fun k z hz => by
+        rw [mem_sphere, dist_eq]
+        exact hs.norm_cornerArc (T.ne k).symm hz
+      markPoint_mem := markPoint_mem_contour hG hD
+      markPoint_injective := hs.markPoint_injective hG hD
+      segment_markPoint_inter_contour := hs.segment_markPoint_inter_contour hG hD
+      segment_markPoint_inter_image := hs.segment_markPoint_inter_image hG hD
+      crossCut_bridge := fun _ _ huv hb => hs.crossCut_bridge hG hD huv hb
+      crossCut_cycle := fun _ _ hc _ _ hj hk hjk => hs.crossCut_cycle hG hD hc hj hk hjk }
+  -- The offset segment in the frame of the tail, rescaled to the edge.
+  have h1 := hs.cornerCot_lt (T.adj (k - 1)).symm
+  have h2 := hs.cornerCot_lt (T.adj k).symm
+  have h3 := hs.dir_gt (T.ne k)
+  have hr := hs.pos
+  set L := ‖D.dir (T.dart k).1 (T.dart k).2‖ with hLdef
+  have hL : 0 < L := by linarith
+  set a := ε * cornerCot (D.gapAngle (T.dart (k - 1)).2 (T.dart (k - 1)).1)
+  set b := L - ε * cornerCot (D.gapAngle (T.dart k).2 (T.dart k).1)
+  have ha0 : 0 ≤ a := mul_nonneg hε.le (cornerCot_nonneg _)
+  have hb1 : b ≤ L := by
+    have := mul_nonneg hε.le (cornerCot_nonneg (D.gapAngle (T.dart k).2 (T.dart k).1))
+    linarith
+  refine ⟨a / L, b / L, div_nonneg ha0 hL.le, ?_, ?_, ?_, ?_⟩
+  · rw [div_lt_iff₀ hL]
+    linarith
+  · rw [lt_div_iff₀ hL]
+    linarith
+  · rw [div_le_one hL]
+    exact hb1
+  have hvu : D.pos (T.dart k).2 - D.pos (T.dart k).1 = L * D.udir (T.dart k).1 (T.dart k).2 := by
+    rw [D.pos_eq_add_udir (T.ne k)]
+    ring
+  rw [offsetSeg_eq_tail, uIcc_of_le (by linarith)]
+  ext z
+  constructor
+  · rintro ⟨s, ⟨hs1, hs2⟩, rfl⟩
+    refine ⟨s / L, ⟨div_le_div_of_nonneg_right hs1 hL.le,
+      div_le_div_of_nonneg_right hs2 hL.le⟩, ?_⟩
+    simp only
+    rw [hvu]
+    have hL' : (L : ℂ) ≠ 0 := ofReal_ne_zero.2 hL.ne'
+    push_cast
+    field_simp
+    ring
+  · rintro ⟨t, ⟨ht1, ht2⟩, rfl⟩
+    refine ⟨t * L, ⟨(div_le_iff₀ hL).1 ht1, (le_div_iff₀ hL).1 ht2⟩, ?_⟩
+    simp only
+    rw [hvu]
+    push_cast
+    ring
 
 end SimpleGraph.PlaneDrawing

@@ -25,6 +25,11 @@ contour and contains points of the drawing: it lies inside the contour.
   cycle.
 * `SimpleGraph.PlaneDrawing.IsContourScale.inside_subset_inside`: the inside of every cycle lies
   inside the contour.
+
+## References
+
+* The Jordan curve theorem, for the contour and for the cycles, is ContinuumTheory's
+  `exists_compl_range_circle_eq_union`, through `Janiszewski.IsSimpleClosedCurve.frontier_inside`.
 -/
 
 @[expose] public noncomputable section
