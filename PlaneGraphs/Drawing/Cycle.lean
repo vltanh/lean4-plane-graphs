@@ -34,59 +34,92 @@ namespace SimpleGraph.PlaneDrawing
 
 variable {V : Type*} {G : SimpleGraph V} (D : G.PlaneDrawing)
 
-/-- The union of the segments of the edges of a walk; for a cycle, its polygon. -/
-def polygon {u v : V} (p : G.Walk u v) : Set ℂ := ⋃ e ∈ p.edges, D.seg e
-
 variable {u v w : V}
 
-@[simp]
-theorem polygon_nil : D.polygon (Walk.nil : G.Walk u u) = ∅ := by
-  simp only [polygon, Walk.edges_nil, List.not_mem_nil, iUnion_of_empty, iUnion_empty]
-
-theorem polygon_cons (h : G.Adj u v) (p : G.Walk v w) :
-    D.polygon (Walk.cons h p) = D.seg s(u, v) ∪ D.polygon p := by
-  simp only [polygon, Walk.edges_cons, List.mem_cons, iUnion_iUnion_eq_or_left]
-
-theorem polygon_append (p : G.Walk u v) (q : G.Walk v w) :
-    D.polygon (p.append q) = D.polygon p ∪ D.polygon q := by
-  sorry
-
-theorem polygon_reverse (p : G.Walk u v) : D.polygon p.reverse = D.polygon p := by
-  sorry
-
-/-- Two walks with the same edges have the same polygon. -/
-theorem polygon_congr {u' v' : V} {p : G.Walk u v} {q : G.Walk u' v'}
-    (h : ∀ e, e ∈ p.edges ↔ e ∈ q.edges) : D.polygon p = D.polygon q := by
-  simp only [polygon, h]
-
-theorem polygon_rotate [DecidableEq V] {c : G.Walk u u} (h : v ∈ c.support) :
-    D.polygon (c.rotate v h) = D.polygon c :=
-  D.polygon_congr fun _ => (c.rotate_edges v h).mem_iff
-
-theorem polygon_subset_image (p : G.Walk u v) : D.polygon p ⊆ D.image :=
-  iUnion₂_subset fun _ he => D.seg_subset_image (p.edges_subset_edgeSet he)
-
-theorem isCompact_polygon (p : G.Walk u v) : IsCompact (D.polygon p) := by
-  sorry
-
-theorem isClosed_polygon (p : G.Walk u v) : IsClosed (D.polygon p) :=
-  (D.isCompact_polygon p).isClosed
+omit D in
+private theorem mem_support_of_mem_edges {p : G.Walk v w} {e : Sym2 V} (he : e ∈ p.edges) {y : V}
+    (hy : y ∈ e) : y ∈ p.support := by
+  induction e using Sym2.ind with
+  | h a b =>
+    rcases Sym2.mem_iff.1 hy with rfl | rfl
+    · exact p.fst_mem_support_of_mem_edges he
+    · exact p.snd_mem_support_of_mem_edges he
 
 /-- The point of a vertex lies on the polygon of a walk with an edge exactly when the vertex lies
 on the walk. -/
 theorem pos_mem_polygon_iff {p : G.Walk u v} (hp : ¬ p.Nil) :
     D.pos w ∈ D.polygon p ↔ w ∈ p.support := by
-  sorry
+  rw [mem_polygon, Walk.mem_support_iff_exists_mem_edges_of_not_nil hp]
+  exact exists_congr fun e => and_congr_right fun he =>
+    D.pos_mem_seg_iff (p.edges_subset_edgeSet he)
+
+/-- The segment of an edge between distinct vertices is an arc between their points. -/
+theorem isArc_seg {a b : V} (hab : a ≠ b) : IsArc (D.seg s(a, b)) (D.pos a) (D.pos b) := by
+  rw [seg_mk, ← Path.range_segment]
+  exact (Path.segment _ _).isArc_range (Path.segment_injective_of_ne (D.injective.ne hab))
+
+/-- A point of the segment of an edge `s(a, b)` on the polygon of a walk with an edge that does
+not pass through `a` is the point of `b`. -/
+theorem seg_inter_polygon_subset {a b : V} (h : G.Adj a b) {p : G.Walk v w}
+    (ha : a ∉ p.support) : D.seg s(a, b) ∩ D.polygon p ⊆ {D.pos b} := by
+  rintro z ⟨hz, hz'⟩
+  obtain ⟨e, he, hze⟩ := D.mem_polygon.1 hz'
+  have hne : s(a, b) ≠ e := by
+    rintro rfl
+    exact ha (p.fst_mem_support_of_mem_edges he)
+  obtain ⟨y, ⟨hy, hye⟩, rfl⟩ := D.seg_inter_seg_subset h (p.edges_subset_edgeSet he) hne ⟨hz, hze⟩
+  rcases Sym2.mem_iff.1 hy with rfl | rfl
+  · exact absurd (mem_support_of_mem_edges he hye) ha
+  · rfl
 
 /-- The polygon of a path between distinct vertices is an arc between their points. -/
 theorem isArc_polygon {p : G.Walk u v} (hp : p.IsPath) (huv : u ≠ v) :
     IsArc (D.polygon p) (D.pos u) (D.pos v) := by
-  sorry
+  induction p with
+  | nil => exact absurd rfl huv
+  | @cons a b c h q ih =>
+    rw [Walk.cons_isPath_iff] at hp
+    rw [polygon_cons]
+    by_cases hbc : b = c
+    · subst hbc
+      have hq : q = Walk.nil := (hp.1.nil_iff_eq.2 rfl).eq_nil
+      subst hq
+      rw [polygon_nil, union_empty]
+      exact D.isArc_seg h.ne
+    · have hqn : ¬ q.Nil := Walk.not_nil_of_ne hbc
+      refine (D.isArc_seg h.ne).union (ih hp.1 hbc) (Subset.antisymm
+        (D.seg_inter_polygon_subset h hp.2) ?_)
+      rw [singleton_subset_iff]
+      exact ⟨D.pos_mem_seg (Sym2.mem_mk_right a b),
+        (D.pos_mem_polygon_iff hqn).2 q.start_mem_support⟩
 
-/-- The polygon of a cycle is a simple closed curve. -/
+/-- The polygon of a cycle is a simple closed curve: the segment of its first edge and the polygon
+of the rest, a path, are two arcs between the same points that meet only in these points. -/
 theorem isSimpleClosedCurve_polygon {c : G.Walk u u} (hc : c.IsCycle) :
     Janiszewski.IsSimpleClosedCurve (D.polygon c) := by
-  sorry
+  cases c with
+  | nil => exact absurd hc Walk.not_isCycle_nil
+  | @cons _ x _ h p =>
+    rw [Walk.cons_isCycle_iff] at hc
+    have hxu : x ≠ u := h.ne.symm
+    have hpn : ¬ p.Nil := Walk.not_nil_of_ne hxu
+    refine ⟨D.pos u, D.pos x, D.seg s(u, x), D.polygon p, D.isArc_seg h.ne,
+      (D.isArc_polygon hc.1 hxu).symm, Subset.antisymm ?_ ?_, (D.polygon_cons h p).symm⟩
+    · rintro z ⟨hz, hz'⟩
+      obtain ⟨e, he, hze⟩ := D.mem_polygon.1 hz'
+      have hne : s(u, x) ≠ e := by
+        rintro rfl
+        exact hc.2 he
+      obtain ⟨y, ⟨hy, -⟩, rfl⟩ :=
+        D.seg_inter_seg_subset h (p.edges_subset_edgeSet he) hne ⟨hz, hze⟩
+      rcases Sym2.mem_iff.1 hy with rfl | rfl
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+    · rw [insert_subset_iff, singleton_subset_iff]
+      exact ⟨⟨D.pos_mem_seg (Sym2.mem_mk_left u x),
+          (D.pos_mem_polygon_iff hpn).2 p.end_mem_support⟩,
+        ⟨D.pos_mem_seg (Sym2.mem_mk_right u x),
+          (D.pos_mem_polygon_iff hpn).2 p.start_mem_support⟩⟩
 
 /-- The polygon of a cycle is the image of the circle under an injective continuous map. -/
 theorem exists_circle_polygon {c : G.Walk u u} (hc : c.IsCycle) :

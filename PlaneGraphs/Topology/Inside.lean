@@ -65,15 +65,22 @@ end Set
 
 variable {X : Type*} [TopologicalSpace X] [Bornology X] {J K : Set X} {z : X}
 
+omit [Bornology X] in
+/-- Every point of a preconnected set off `J` has the same component in the complement of `J`. -/
+theorem IsPreconnected.connectedComponentIn_compl_eq (hK : IsPreconnected K) (hKJ : Disjoint K J)
+    (hz : z ∈ K) {w : X} (hw : w ∈ K) :
+    _root_.connectedComponentIn Jᶜ w = _root_.connectedComponentIn Jᶜ z :=
+  (connectedComponentIn_eq (hK.subset_connectedComponentIn hz hKJ.subset_compl_right hw)).symm
+
 /-- A preconnected set off `J` that meets the inside of `J` lies in it. -/
 theorem IsPreconnected.subset_inside (hK : IsPreconnected K) (hKJ : Disjoint K J) (hz : z ∈ K)
-    (hzi : z ∈ J.inside) : K ⊆ J.inside := by
-  sorry
+    (hzi : z ∈ J.inside) : K ⊆ J.inside := fun _ hw =>
+  ⟨hKJ.subset_compl_right hw, (hK.connectedComponentIn_compl_eq hKJ hz hw).symm ▸ hzi.2⟩
 
 /-- A preconnected set off `J` that meets the outside of `J` lies in it. -/
 theorem IsPreconnected.subset_outside (hK : IsPreconnected K) (hKJ : Disjoint K J) (hz : z ∈ K)
-    (hzo : z ∈ J.outside) : K ⊆ J.outside := by
-  sorry
+    (hzo : z ∈ J.outside) : K ⊆ J.outside := fun _ hw =>
+  ⟨hKJ.subset_compl_right hw, (hK.connectedComponentIn_compl_eq hKJ hz hw).symm ▸ hzo.2⟩
 
 namespace Janiszewski.IsSimpleClosedCurve
 
@@ -82,30 +89,78 @@ variable {J : Set ℂ}
 /-- A simple closed curve is the image of the circle under an injective continuous map. -/
 theorem exists_circle (hJ : IsSimpleClosedCurve J) :
     ∃ f : Circle → ℂ, Continuous f ∧ Function.Injective f ∧ range f = J := by
-  sorry
+  obtain ⟨p, q, A, B, hA, hB, hAB, rfl⟩ := hJ
+  have hA' := hA.preimage_val (M := A ∪ B) subset_union_left
+  have hB' := hB.preimage_val (M := A ∪ B) subset_union_right
+  obtain ⟨e⟩ := nonempty_homeomorph_circle_of_isArc hA' hB'
+    (fun x hx => by
+      have : (x : ℂ) ∈ ({p, q} : Set ℂ) := hAB ▸ hx
+      rcases this with h | h
+      · exact Or.inl (Subtype.ext h)
+      · exact Or.inr (Subtype.ext h))
+    (eq_univ_of_forall fun x => x.property)
+  refine ⟨Subtype.val ∘ e.symm, continuous_subtypeVal.comp e.symm.continuous,
+    Subtype.val_injective.comp e.symm.injective, ?_⟩
+  rw [range_comp, e.symm.range_coe, image_univ, Subtype.range_coe]
 
-theorem isOpen_inside (hJ : IsSimpleClosedCurve J) : IsOpen J.inside := by
-  sorry
+/-- The inside and the outside of a simple closed curve are the two domains of the Jordan curve
+theorem: the component in the complement of a point off the curve is the domain that contains it. -/
+theorem jordan (hJ : IsSimpleClosedCurve J) :
+    IsOpen J.inside ∧ IsConnected J.inside ∧ IsOpen J.outside ∧ IsConnected J.outside ∧
+      frontier J.inside = J ∧ frontier J.outside = J ∧ Bornology.IsBounded J.inside ∧
+      ¬ Bornology.IsBounded J.outside := by
+  obtain ⟨f, hf, hi, rfl⟩ := hJ.exists_circle
+  obtain ⟨U, V, hUo, hUc, hVo, hVc, hUV, hUVc, hUf, hVf, hUb, hVb⟩ :=
+    exists_compl_range_circle_eq_union hf hi
+  -- The component of a point of `U` (of `V`) in the complement of the curve is `U` (is `V`).
+  have hcomp : ∀ {S T : Set ℂ}, IsOpen S → IsConnected S → IsOpen T → Disjoint S T →
+      S ∪ T = (range f)ᶜ → ∀ z ∈ S, connectedComponentIn (range f)ᶜ z = S := by
+    intro S T hSo hSc hTo hST hSTc z hz
+    refine Subset.antisymm ?_ (hSc.isPreconnected.subset_connectedComponentIn hz
+      (hSTc ▸ subset_union_left))
+    exact isPreconnected_connectedComponentIn.subset_left_of_subset_union hSo hTo hST
+      (hSTc ▸ connectedComponentIn_subset _ _)
+      ⟨z, mem_connectedComponentIn (hSTc ▸ Or.inl hz), hz⟩
+  have hU : ∀ z ∈ U, connectedComponentIn (range f)ᶜ z = U :=
+    hcomp hUo hUc hVo hUV hUVc
+  have hV : ∀ z ∈ V, connectedComponentIn (range f)ᶜ z = V :=
+    hcomp hVo hVc hUo hUV.symm (union_comm U V ▸ hUVc)
+  have hin : (range f).inside = U := by
+    ext z
+    refine ⟨fun ⟨hz, hb⟩ => ?_, fun hz =>
+      ⟨show z ∈ (range f)ᶜ from hUVc ▸ Or.inl hz, (hU z hz).symm ▸ hUb⟩⟩
+    rcases (hUVc ▸ hz : z ∈ U ∪ V) with h | h
+    · exact h
+    · exact absurd ((hV z h) ▸ hb) hVb
+  have hout : (range f).outside = V := by
+    ext z
+    refine ⟨fun ⟨hz, hb⟩ => ?_, fun hz =>
+      ⟨show z ∈ (range f)ᶜ from hUVc ▸ Or.inr hz, (hV z hz).symm ▸ hVb⟩⟩
+    rcases (hUVc ▸ hz : z ∈ U ∪ V) with h | h
+    · exact absurd ((hU z h) ▸ hUb) hb
+    · exact h
+  rw [hin, hout]
+  exact ⟨hUo, hUc, hVo, hVc, hUf, hVf, hUb, hVb⟩
 
-theorem isConnected_inside (hJ : IsSimpleClosedCurve J) : IsConnected J.inside := by
-  sorry
+theorem isOpen_inside (hJ : IsSimpleClosedCurve J) : IsOpen J.inside := hJ.jordan.1
 
-theorem isBounded_inside (hJ : IsSimpleClosedCurve J) : Bornology.IsBounded J.inside := by
-  sorry
+theorem isConnected_inside (hJ : IsSimpleClosedCurve J) : IsConnected J.inside := hJ.jordan.2.1
 
-theorem frontier_inside (hJ : IsSimpleClosedCurve J) : frontier J.inside = J := by
-  sorry
+theorem isBounded_inside (hJ : IsSimpleClosedCurve J) : Bornology.IsBounded J.inside :=
+  hJ.jordan.2.2.2.2.2.2.1
 
-theorem isOpen_outside (hJ : IsSimpleClosedCurve J) : IsOpen J.outside := by
-  sorry
+theorem frontier_inside (hJ : IsSimpleClosedCurve J) : frontier J.inside = J :=
+  hJ.jordan.2.2.2.2.1
 
-theorem isConnected_outside (hJ : IsSimpleClosedCurve J) : IsConnected J.outside := by
-  sorry
+theorem isOpen_outside (hJ : IsSimpleClosedCurve J) : IsOpen J.outside := hJ.jordan.2.2.1
 
-theorem not_isBounded_outside (hJ : IsSimpleClosedCurve J) : ¬ Bornology.IsBounded J.outside := by
-  sorry
+theorem isConnected_outside (hJ : IsSimpleClosedCurve J) : IsConnected J.outside :=
+  hJ.jordan.2.2.2.1
 
-theorem frontier_outside (hJ : IsSimpleClosedCurve J) : frontier J.outside = J := by
-  sorry
+theorem not_isBounded_outside (hJ : IsSimpleClosedCurve J) : ¬ Bornology.IsBounded J.outside :=
+  hJ.jordan.2.2.2.2.2.2.2
+
+theorem frontier_outside (hJ : IsSimpleClosedCurve J) : frontier J.outside = J :=
+  hJ.jordan.2.2.2.2.2.1
 
 end Janiszewski.IsSimpleClosedCurve
