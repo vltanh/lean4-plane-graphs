@@ -1,0 +1,25 @@
+name = "PlaneGraphs"
+version = "0.1.0"
+description = "Plane drawings of graphs: straight-line drawings, cycles as Jordan curves, cactus graphs and their contours"
+defaultTargets = ["PlaneGraphs"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+[[require]]
+name = "ContinuumTheory"
+path = "../lean4-continuum-theory"
+
+[[lean_lib]]
+name = "PlaneGraphs"
+globs = ["PlaneGraphs.*"]
