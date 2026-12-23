@@ -64,7 +64,7 @@ neighbour. -/
 theorem gap_subset_sector (hw : G.Adj v w) (hx : G.Adj v x) (hxw : x ≠ w) (r : ℝ) :
     D.gap v w r ⊆ sector (D.pos v) r (D.dir v w) (D.dir v x) :=
   sector_subset_sector
-    (D.ccwAngle_dir_pos hw (D.adj_nextCCW hw) (D.nextCCW_ne_self hw hx hxw).symm)
+    (D.ccwAngle_dir_pos hw (D.adj_nextCCW hw) (D.nextCCW_ne_self hx hxw).symm)
     (D.ccwAngle_nextCCW_le hx hxw)
 
 /-- The rotation at a vertex is a single cycle: iterating the next neighbour counterclockwise from
@@ -85,7 +85,7 @@ theorem exists_iterate_nextCCW_eq (hw : G.Adj v w) (hx : G.Adj v x) :
   have hyx' : y ≠ x := hne n
   set z := D.nextCCW v y with hz
   have hvz : G.Adj v z := D.adj_nextCCW hvy
-  have hzy : z ≠ y := D.nextCCW_ne_self hvy hx hyx'.symm
+  have hzy : z ≠ y := D.nextCCW_ne_self hx hyx'.symm
   have hzx : z ≠ x := by
     intro h
     apply hne (n + 1)
