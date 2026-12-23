@@ -34,43 +34,7 @@ namespace SimpleGraph.PlaneDrawing
 
 variable {V : Type*} {G : SimpleGraph V} (D : G.PlaneDrawing)
 
-/-- The union of the segments of the edges of a walk; for a cycle, its polygon. -/
-def polygon {u v : V} (p : G.Walk u v) : Set ℂ := ⋃ e ∈ p.edges, D.seg e
-
 variable {u v w : V}
-
-@[simp]
-theorem polygon_nil : D.polygon (Walk.nil : G.Walk u u) = ∅ := by
-  simp only [polygon, Walk.edges_nil, List.not_mem_nil, iUnion_of_empty, iUnion_empty]
-
-theorem polygon_cons (h : G.Adj u v) (p : G.Walk v w) :
-    D.polygon (Walk.cons h p) = D.seg s(u, v) ∪ D.polygon p := by
-  simp only [polygon, Walk.edges_cons, List.mem_cons, iUnion_iUnion_eq_or_left]
-
-theorem polygon_append (p : G.Walk u v) (q : G.Walk v w) :
-    D.polygon (p.append q) = D.polygon p ∪ D.polygon q := by
-  sorry
-
-theorem polygon_reverse (p : G.Walk u v) : D.polygon p.reverse = D.polygon p := by
-  sorry
-
-/-- Two walks with the same edges have the same polygon. -/
-theorem polygon_congr {u' v' : V} {p : G.Walk u v} {q : G.Walk u' v'}
-    (h : ∀ e, e ∈ p.edges ↔ e ∈ q.edges) : D.polygon p = D.polygon q := by
-  simp only [polygon, h]
-
-theorem polygon_rotate [DecidableEq V] {c : G.Walk u u} (h : v ∈ c.support) :
-    D.polygon (c.rotate v h) = D.polygon c :=
-  D.polygon_congr fun _ => (c.rotate_edges v h).mem_iff
-
-theorem polygon_subset_image (p : G.Walk u v) : D.polygon p ⊆ D.image :=
-  iUnion₂_subset fun _ he => D.seg_subset_image (p.edges_subset_edgeSet he)
-
-theorem isCompact_polygon (p : G.Walk u v) : IsCompact (D.polygon p) := by
-  sorry
-
-theorem isClosed_polygon (p : G.Walk u v) : IsClosed (D.polygon p) :=
-  (D.isCompact_polygon p).isClosed
 
 /-- The point of a vertex lies on the polygon of a walk with an edge exactly when the vertex lies
 on the walk. -/
