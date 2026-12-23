@@ -18,10 +18,29 @@ which passes along every bridge twice, once in each direction, and along every e
 once, on the outer side.
 
 * `SimpleGraph.PlaneDrawing.IsInnerDart`, `SimpleGraph.PlaneDrawing.IsOuterDart`.
+* `SimpleGraph.PlaneDrawing.facePerm`: the face permutation of the darts.
+* `SimpleGraph.PlaneDrawing.IsRegular.isInnerDart_facePerm_iff`: in a regular drawing of a cactus,
+  the face permutation maps inner darts to inner darts and outer darts to outer darts.
+* `SimpleGraph.PlaneDrawing.isOuterDart_of_isBridge`,
+  `SimpleGraph.PlaneDrawing.IsRegular.isOuterDart_iff_isInnerDart`,
+  `SimpleGraph.PlaneDrawing.IsRegular.isOuterDart_or_isOuterDart`: both darts of a bridge are outer,
+  and every edge of a cycle has exactly one outer dart.
+* `SimpleGraph.IsCactus.not_reachable_deleteEdges`: deleting the two edges of a cycle at a vertex
+  of a cactus separates the vertex from its neighbours on the cycle.
+* `SimpleGraph.PlaneDrawing.IsRegular.sameCycle_of_isOuterDart`: the outer darts form one orbit of
+  the face permutation.
 * `SimpleGraph.PlaneDrawing.OuterTour`: the outer darts listed once each in the order of the face
   permutation.
 * `SimpleGraph.PlaneDrawing.IsRegular.nonempty_outerTour`: a regular drawing of a finite connected
   cactus with at least two vertices has an outer face walk.
+
+## References
+
+* J. Edmonds, *A combinatorial representation for polyhedral surfaces*, Notices Amer. Math. Soc.
+  7 (1960), 646: the faces of an embedded graph as the orbits of the face permutation of a rotation
+  system.
+* B. Mohar, C. Thomassen, *Graphs on Surfaces*, Johns Hopkins University Press, 2001: rotation
+  systems and the face traversal procedure.
 -/
 
 @[expose] public noncomputable section
@@ -214,7 +233,7 @@ theorem IsRegular.isInnerDart_nextCCW (hD : D.IsRegular) (h : D.IsInnerDart a v)
   refine ⟨w', c', hc', hD.mem_edges_nextCCW hc' he hr hsub, ?_⟩
   exact (D.gap_subset_inside_iff (D.polygon_subset_image c') hva rfl).1 ⟨r, hr, hsub⟩
 
-/-- The inner darts, as darts. -/
+/-- The face permutation maps inner darts to inner darts. -/
 private theorem isInnerDart_facePerm_of (hD : D.IsRegular) {d : G.Dart}
     (h : D.IsInnerDart d.fst d.snd) : D.IsInnerDart (D.facePerm d).fst (D.facePerm d).snd :=
   hD.isInnerDart_nextCCW h
