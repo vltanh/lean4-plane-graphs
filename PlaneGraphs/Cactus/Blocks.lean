@@ -19,6 +19,8 @@ The edges of `G` with both ends in `s` form, on all the vertices, the graph
 
 * `SimpleGraph.ConnectedOn G s r`: the edges inside `s` connect `r` to every vertex of `s`.
 * `SimpleGraph.NoCycleOn G s e`: the edge `e` lies on no cycle inside `s`.
+* `SimpleGraph.componentAvoiding G s E r`: the side of `r`, the vertices that a walk inside `s`
+  avoiding the edges of `E` reaches from `r`.
 * `SimpleGraph.exists_split_of_noCycleOn`: the split at an edge on no cycle.
 * `SimpleGraph.exists_split_of_isPath`: the split at the first edge of a path whose edges lie on no
   cycle.

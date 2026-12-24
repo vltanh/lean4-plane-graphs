@@ -29,9 +29,9 @@ Notation and conventions:
   [`SimpleGraph.PlaneDrawing.image`](PlaneGraphs/Drawing/Basic.lean#L45) is the union of the points and the segments;
 - the inside ([`Set.inside`](PlaneGraphs/Topology/Inside.lean#L41)) of a set `J` is the set of the points off `J` whose component in
   the complement of `J` is bounded, and the outside ([`Set.outside`](PlaneGraphs/Topology/Inside.lean#L45)) the set of those whose component
-  is unbounded, as in HOL Light; [`SimpleGraph.PlaneDrawing.inside`](PlaneGraphs/Drawing/Cycle.lean#L133) `c` is that of the polygon of a
+  is unbounded, as in HOL Light; [`SimpleGraph.PlaneDrawing.inside`](PlaneGraphs/Drawing/Cycle.lean#L137) `c` is that of the polygon of a
   cycle `c`, the union of the segments of its edges;
-- a drawing is regular ([`SimpleGraph.PlaneDrawing.IsRegular`](PlaneGraphs/Drawing/Cycle.lean#L180)) when no point of it lies inside a cycle, as in Dinitz, Karzanov and Lomonosov (1976, Section 7);
+- a drawing is regular ([`SimpleGraph.PlaneDrawing.IsRegular`](PlaneGraphs/Drawing/Cycle.lean#L184)) when no point of it lies inside a cycle, as in Dinitz, Karzanov and Lomonosov (1976, Section 7);
 - a cactus ([`SimpleGraph.IsCactus`](PlaneGraphs/Cactus/Defs.lean#L33)) is a connected graph in which every edge lies on at most one
   cycle;
 - [`SimpleGraph.PlaneDrawing.nextCCW`](PlaneGraphs/Drawing/Local.lean#L144) `v u` is the neighbour of `v` after `u` counterclockwise, and the gap
@@ -41,10 +41,10 @@ Notation and conventions:
 - a dart `(u, v)` is inner ([`SimpleGraph.PlaneDrawing.IsInnerDart`](PlaneGraphs/Cactus/Tour.lean#L57)) when a small gap at `v` after the edge to
   `u` lies inside a cycle through the edge, and outer otherwise; an outer face walk
   ([`SimpleGraph.PlaneDrawing.OuterTour`](PlaneGraphs/Cactus/Tour.lean#L65)) lists the outer darts once each, in the order of the face permutation;
-- the contour at distance `ε` ([`SimpleGraph.PlaneDrawing.contour`](PlaneGraphs/Cactus/Contour/Defs.lean#L72)) follows an outer face walk: for each
+- the contour at distance `ε` ([`SimpleGraph.PlaneDrawing.contour`](PlaneGraphs/Cactus/Contour/Defs.lean#L81)) follows an outer face walk: for each
   outer dart the segment parallel to its edge at distance `ε` on its right, and at each vertex the
   corner point of two such segments or an arc of radius `ε` around the vertex;
-- [`Complex.openWedge`](PlaneGraphs/Cactus/Wedge.lean#L64) `p d θ δ` is the open wedge at `p` around the direction of `d`, of opening angle `θ`
+- [`Complex.openWedge`](PlaneGraphs/Cactus/Wedge.lean#L72) `p d θ δ` is the open wedge at `p` around the direction of `d`, of opening angle `θ`
   and radius `δ`.
 
 Modules are relative to [`PlaneGraphs/`](PlaneGraphs). The Source column names the works whose notions a
@@ -54,8 +54,8 @@ result uses; the arguments are described in the module docstrings and under [Met
 
 | Theorem | Lean | Source | Module |
 | --- | --- | --- | --- |
-| The polygon of a path is an arc between the points of its ends; the polygon of a cycle is a simple closed curve, the image of the circle under an injective continuous map | [`SimpleGraph.PlaneDrawing.isArc_polygon`](PlaneGraphs/Drawing/Cycle.lean#L76), [`SimpleGraph.PlaneDrawing.exists_circle_polygon`](PlaneGraphs/Drawing/Cycle.lean#L125) | | [`Drawing/Cycle`](PlaneGraphs/Drawing/Cycle.lean) |
-| The inside of a cycle is a bounded connected open set and its outside an unbounded one, each with the polygon as its frontier | [`SimpleGraph.PlaneDrawing.isConnected_inside`](PlaneGraphs/Drawing/Cycle.lean#L156), [`SimpleGraph.PlaneDrawing.frontier_inside`](PlaneGraphs/Drawing/Cycle.lean#L162), [`SimpleGraph.PlaneDrawing.not_isBounded_outside`](PlaneGraphs/Drawing/Cycle.lean#L171) | Jordan curve theorem | [`Drawing/Cycle`](PlaneGraphs/Drawing/Cycle.lean) |
+| The polygon of a path is an arc between the points of its ends; the polygon of a cycle is a simple closed curve, the image of the circle under an injective continuous map | [`SimpleGraph.PlaneDrawing.isArc_polygon`](PlaneGraphs/Drawing/Cycle.lean#L80), [`SimpleGraph.PlaneDrawing.exists_circle_polygon`](PlaneGraphs/Drawing/Cycle.lean#L129) | | [`Drawing/Cycle`](PlaneGraphs/Drawing/Cycle.lean) |
+| The inside of a cycle is a bounded connected open set and its outside an unbounded one, each with the polygon as its frontier | [`SimpleGraph.PlaneDrawing.isConnected_inside`](PlaneGraphs/Drawing/Cycle.lean#L160), [`SimpleGraph.PlaneDrawing.frontier_inside`](PlaneGraphs/Drawing/Cycle.lean#L166), [`SimpleGraph.PlaneDrawing.not_isBounded_outside`](PlaneGraphs/Drawing/Cycle.lean#L175) | Jordan curve theorem | [`Drawing/Cycle`](PlaneGraphs/Drawing/Cycle.lean) |
 | Iterating the next neighbour counterclockwise from one neighbour of a vertex reaches every neighbour | [`SimpleGraph.PlaneDrawing.exists_iterate_nextCCW_eq`](PlaneGraphs/Drawing/Rotation.lean#L73) | | [`Drawing/Rotation`](PlaneGraphs/Drawing/Rotation.lean) |
 | Near a vertex of a cycle, the two edges of the cycle cut a small disk into two sectors, one inside the cycle and one outside | [`SimpleGraph.PlaneDrawing.exists_diskSector_subset_inside`](PlaneGraphs/Drawing/Local.lean#L374) | | [`Drawing/Local`](PlaneGraphs/Drawing/Local.lean) |
 | Drawings of two sets of vertices in disjoint regions, joined by segments that meet each region only at their ends, glue to a drawing of the union, regular when the parts are | [`SimpleGraph.IsPlaneOn.union`](PlaneGraphs/Drawing/OnSet.lean#L97), [`SimpleGraph.IsRegularOn.union`](PlaneGraphs/Drawing/OnSet.lean#L195) | | [`Drawing/OnSet`](PlaneGraphs/Drawing/OnSet.lean) |
@@ -69,7 +69,7 @@ result uses; the arguments are described in the module docstrings and under [Met
 | A connected graph is a cactus if and only if two cycles with distinct subgraphs share at most one vertex | [`SimpleGraph.isCactus_iff_subsingleton_inter`](PlaneGraphs/Cactus/Defs.lean#L107) | Harary, Uhlenbeck 1953 | [`Cactus/Defs`](PlaneGraphs/Cactus/Defs.lean) |
 | A connected induced subgraph of a cactus is a cactus | [`SimpleGraph.IsCactus.induce`](PlaneGraphs/Cactus/Induce.lean#L20) | | [`Cactus/Induce`](PlaneGraphs/Cactus/Induce.lean) |
 | A cactus has no subdivision of `K₅` and none of `K₃,₃` | [`SimpleGraph.IsCactus.isEmpty_subdivision_complete`](PlaneGraphs/Subdivision.lean#L364), [`SimpleGraph.IsCactus.isEmpty_subdivision_bipartite`](PlaneGraphs/Subdivision.lean#L372) | Kuratowski 1930 | [`Subdivision`](PlaneGraphs/Subdivision.lean) |
-| A finite cactus has a regular drawing with a given vertex at a given point `p` and every other point of the drawing in a given open wedge at `p`, of any opening angle less than `π` and any radius | [`SimpleGraph.IsCactus.exists_isRegular_image_subset_openWedge`](PlaneGraphs/Cactus/Wedge.lean#L182); without the wedge: [`SimpleGraph.IsCactus.exists_isRegular`](PlaneGraphs/Cactus/Wedge.lean#L203) | Dinitz, Karzanov, Lomonosov 1976 | [`Cactus/Wedge`](PlaneGraphs/Cactus/Wedge.lean) |
+| A finite cactus has a regular drawing with a given vertex at a given point `p` and every other point of the drawing in a given open wedge at `p`, of any opening angle less than `π` and any radius | [`SimpleGraph.IsCactus.exists_isRegular_image_subset_openWedge`](PlaneGraphs/Cactus/Wedge.lean#L190); without the wedge: [`SimpleGraph.IsCactus.exists_isRegular`](PlaneGraphs/Cactus/Wedge.lean#L211) | Dinitz, Karzanov, Lomonosov 1976 | [`Cactus/Wedge`](PlaneGraphs/Cactus/Wedge.lean) |
 | In a regular drawing, the two edges of a cycle at a vertex are consecutive counterclockwise, and the gap between them inside the cycle meets no point of the drawing | [`SimpleGraph.PlaneDrawing.IsRegular.exists_gap_subset_inside`](PlaneGraphs/Cactus/Defs.lean#L165) | Dinitz, Karzanov, Lomonosov 1976 | [`Cactus/Defs`](PlaneGraphs/Cactus/Defs.lean) |
 
 ### The outer face walk
@@ -83,8 +83,8 @@ result uses; the arguments are described in the module docstrings and under [Met
 ### The contour
 
 For a regular drawing of a finite cactus with at least two vertices and an outer face walk `T`,
-[`SimpleGraph.PlaneDrawing.IsRegular.exists_contourProperties`](PlaneGraphs/Cactus/Contour/Main.lean#L120) gives an `ε₀ > 0` such that for every `0 < ε < ε₀` the
-contour at distance `ε` has the properties [`SimpleGraph.PlaneDrawing.ContourProperties`](PlaneGraphs/Cactus/Contour/Main.lean#L45). The
+[`SimpleGraph.PlaneDrawing.IsRegular.exists_contourProperties`](PlaneGraphs/Cactus/Contour/Main.lean#L128) gives an `ε₀ > 0` such that for every `0 < ε < ε₀` the
+contour at distance `ε` has the properties [`SimpleGraph.PlaneDrawing.ContourProperties`](PlaneGraphs/Cactus/Contour/Main.lean#L53). The
 contour of a regular drawing of a cactus, the curve that bounds the drawing thickened and with the
 insides of its cycles filled, with one side for each edge of a cycle and two for each other edge,
 is that of Dinitz, Karzanov and Lomonosov (1976, Section 7); its construction and the proofs are

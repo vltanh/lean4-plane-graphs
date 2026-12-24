@@ -19,7 +19,7 @@ domains of the Jordan curve theorem.
 * `Set.isOpen_inside_of_isSimpleClosedCurve`, `Set.isConnected_inside_of_isSimpleClosedCurve`,
   `Set.isBounded_inside_of_isSimpleClosedCurve`, `Set.frontier_inside_of_isSimpleClosedCurve`, and
   the same for the outside, which is unbounded: the Jordan curve theorem in terms of the inside and
-  the outside.
+  the outside, together in `Set.inside_outside_of_isSimpleClosedCurve`.
 
 ## References
 
