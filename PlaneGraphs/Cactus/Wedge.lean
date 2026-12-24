@@ -175,7 +175,8 @@ theorem IsCactus.drawable [Finite V] (hG : G.IsCactus) (n : ℕ) :
 theorem IsCactus.coneDrawable_univ [Finite V] (hG : G.IsCactus) (r : V) :
     G.ConeDrawable univ r :=
   (hG.drawable _ univ rfl).1 r
-    ⟨mem_univ r, fun w _ => by rw [onSet_univ]; exact hG.connected.preconnected r w⟩
+    ⟨mem_univ r, fun w _ => by
+      rw [spanningCoe_induce_top, spanningCoe_induce_univ]; exact hG.connected.preconnected r w⟩
 
 /-- A finite cactus has a regular drawing with the vertex `r` at the point `p` and every other point
 of the drawing in the open wedge at `p` around the direction `d`, of opening angle `θ < π` and

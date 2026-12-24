@@ -14,7 +14,9 @@ inside `s`, deleting the two edges `rx` and `ry` of that cycle at `r` splits `s`
 whose edges lie on no cycle of that side, and every cycle through `rx` or `ry` has the edges of the
 cycle.
 
-* `SimpleGraph.onSet G s`: the edges of `G` with both ends in `s`, as a graph on all the vertices.
+The edges of `G` with both ends in `s` form, on all the vertices, the graph
+`((⊤ : G.Subgraph).induce s).spanningCoe`.
+
 * `SimpleGraph.ConnectedOn G s r`: the edges inside `s` connect `r` to every vertex of `s`.
 * `SimpleGraph.NoCycleOn G s e`: the edge `e` lies on no cycle inside `s`.
 * `SimpleGraph.exists_split_of_noCycleOn`: the split at an edge on no cycle.
@@ -32,26 +34,10 @@ namespace SimpleGraph
 
 variable {V : Type*} {G : SimpleGraph V} {s : Set V} {E : Set (Sym2 V)} {u v w r x y : V}
 
-/-- The edges of `G` with both ends in `s`, as a graph on all the vertices of `G`. -/
-def onSet (G : SimpleGraph V) (s : Set V) : SimpleGraph V where
-  Adj u v := G.Adj u v ∧ u ∈ s ∧ v ∈ s
-  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.2, h.2.1⟩⟩
-  loopless := ⟨fun _ h => h.1.ne rfl⟩
-
-@[simp]
-theorem onSet_adj : (G.onSet s).Adj u v ↔ G.Adj u v ∧ u ∈ s ∧ v ∈ s := Iff.rfl
-
-theorem onSet_le : G.onSet s ≤ G := fun _ _ h => h.1
-
-@[simp]
-theorem onSet_univ : G.onSet univ = G := by
-  ext u v
-  simp
-
 /-- The vertex `r` lies in `s`, and the edges of `G` inside `s` connect it to every vertex of
 `s`. -/
 def ConnectedOn (G : SimpleGraph V) (s : Set V) (r : V) : Prop :=
-  r ∈ s ∧ ∀ w ∈ s, (G.onSet s).Reachable r w
+  r ∈ s ∧ ∀ w ∈ s, ((⊤ : G.Subgraph).induce s).spanningCoe.Reachable r w
 
 /-- The edge `e` lies on no cycle of `G` with all its vertices in `s`. -/
 def NoCycleOn (G : SimpleGraph V) (s : Set V) (e : Sym2 V) : Prop :=
@@ -63,16 +49,17 @@ theorem NoCycleOn.mono {t : Set V} {e : Sym2 V} (h : G.NoCycleOn s e) (hts : t �
 
 namespace Walk
 
-/-- The edges of a walk with all its vertices in `s` are edges of `G.onSet s`. -/
-theorem mem_edgeSet_onSet (p : G.Walk u v) (hp : ∀ w ∈ p.support, w ∈ s) {e : Sym2 V}
-    (he : e ∈ p.edges) : e ∈ (G.onSet s).edgeSet := by
+/-- The edges of a walk with all its vertices in `s` are edges of the graph of the edges inside
+`s`. -/
+theorem mem_edgeSet_spanningCoe_induce_top (p : G.Walk u v) (hp : ∀ w ∈ p.support, w ∈ s)
+    {e : Sym2 V} (he : e ∈ p.edges) : e ∈ ((⊤ : G.Subgraph).induce s).spanningCoe.edgeSet := by
   induction e using Sym2.ind with
   | _ a b =>
-    exact ⟨p.adj_of_mem_edges he, hp _ (p.fst_mem_support_of_mem_edges he),
-      hp _ (p.snd_mem_support_of_mem_edges he)⟩
+    exact ⟨hp _ (p.fst_mem_support_of_mem_edges he), hp _ (p.snd_mem_support_of_mem_edges he),
+      p.adj_of_mem_edges he⟩
 
 /-- A walk of `H` from a vertex of a set closed under the adjacency of `H` stays in the set. -/
-theorem mem_of_closed {H : SimpleGraph V} {K : Set V} (hK : ∀ ⦃a b⦄, a ∈ K → H.Adj a b → b ∈ K)
+theorem mem_of_adj_closed {H : SimpleGraph V} {K : Set V} (hK : ∀ ⦃a b⦄, a ∈ K → H.Adj a b → b ∈ K)
     (p : H.Walk u v) : u ∈ K → ∀ w ∈ p.support, w ∈ K := by
   induction p with
   | nil =>
@@ -87,102 +74,113 @@ theorem mem_of_closed {H : SimpleGraph V} {K : Set V} (hK : ∀ ⦃a b⦄, a ∈
     · exact ih (hK hu h) w hw
 
 /-- A walk inside `s` that avoids the edges of `E`, from a vertex of a set closed under the
-adjacency of `(G.onSet s).deleteEdges E`, stays in the set. -/
-theorem mem_of_closed_of_avoid {K : Set V}
-    (hK : ∀ ⦃a b⦄, a ∈ K → ((G.onSet s).deleteEdges E).Adj a b → b ∈ K) (q : G.Walk u v)
-    (hq : ∀ w ∈ q.support, w ∈ s) (hE : ∀ e ∈ q.edges, e ∉ E) (hu : u ∈ K) :
-    ∀ w ∈ q.support, w ∈ K := by
-  have h := (q.transfer ((G.onSet s).deleteEdges E) fun e he => by
-    rw [edgeSet_deleteEdges]; exact ⟨q.mem_edgeSet_onSet hq he, hE e he⟩).mem_of_closed hK hu
+adjacency of `((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E`, stays in the set. -/
+theorem mem_of_adj_closed_of_avoid {K : Set V}
+    (hK : ∀ ⦃a b⦄, a ∈ K → (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E).Adj a b →
+      b ∈ K) (q : G.Walk u v) (hq : ∀ w ∈ q.support, w ∈ s) (hE : ∀ e ∈ q.edges, e ∉ E)
+    (hu : u ∈ K) : ∀ w ∈ q.support, w ∈ K := by
+  have h := (q.transfer (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E) fun e he => by
+    rw [edgeSet_deleteEdges]
+    exact ⟨q.mem_edgeSet_spanningCoe_induce_top hq he, hE e he⟩).mem_of_adj_closed hK hu
   rwa [support_transfer] at h
 
 /-- A walk inside `s` that avoids the edges of `E` connects its ends in
-`(G.onSet s).deleteEdges E`. -/
+`((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E`. -/
 theorem reachable_of_avoid (q : G.Walk u v) (hq : ∀ w ∈ q.support, w ∈ s)
-    (hE : ∀ e ∈ q.edges, e ∉ E) : ((G.onSet s).deleteEdges E).Reachable u v :=
+    (hE : ∀ e ∈ q.edges, e ∉ E) :
+    (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E).Reachable u v :=
   ⟨q.transfer _ fun e he => by
-    rw [edgeSet_deleteEdges]; exact ⟨q.mem_edgeSet_onSet hq he, hE e he⟩⟩
+    rw [edgeSet_deleteEdges]; exact ⟨q.mem_edgeSet_spanningCoe_induce_top hq he, hE e he⟩⟩
 
-/-- The vertices of a cycle of `G.onSet s` lie in `s`. -/
-theorem IsCycle.mem_of_onSet {c : (G.onSet s).Walk u u} (hc : c.IsCycle) :
-    ∀ w ∈ c.support, w ∈ s := by
+/-- The vertices of a cycle of the graph of the edges inside `s` lie in `s`. -/
+theorem IsCycle.mem_of_spanningCoe_induce_top {c : ((⊤ : G.Subgraph).induce s).spanningCoe.Walk u u}
+    (hc : c.IsCycle) : ∀ w ∈ c.support, w ∈ s := by
   cases c with
   | nil => exact absurd hc not_isCycle_nil
   | cons h c' =>
-    exact (Walk.cons h c').mem_of_closed (fun a b _ (h : (G.onSet s).Adj a b) => h.2.2) h.2.1
+    exact (Walk.cons h c').mem_of_adj_closed
+      (fun a b _ (h : ((⊤ : G.Subgraph).induce s).spanningCoe.Adj a b) => h.2.1) h.1
 
 end Walk
 
 /-- A walk of `G` with all its vertices in `s` connects its ends inside `s`. -/
-theorem reachable_onSet_of_walk (p : G.Walk u v) (hp : ∀ w ∈ p.support, w ∈ s) :
-    (G.onSet s).Reachable u v :=
-  ⟨p.transfer _ fun _ he => p.mem_edgeSet_onSet hp he⟩
+theorem reachable_spanningCoe_induce_top_of_walk (p : G.Walk u v) (hp : ∀ w ∈ p.support, w ∈ s) :
+    ((⊤ : G.Subgraph).induce s).spanningCoe.Reachable u v :=
+  ⟨p.transfer _ fun _ he => p.mem_edgeSet_spanningCoe_induce_top hp he⟩
 
-theorem mem_of_reachable_deleteEdges (hu : u ∈ s) (h : ((G.onSet s).deleteEdges E).Reachable u v) :
-    v ∈ s := by
+theorem mem_of_reachable_deleteEdges (hu : u ∈ s)
+    (h : (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E).Reachable u v) : v ∈ s := by
   obtain ⟨p⟩ := h
-  refine p.mem_of_closed (fun a b _ h => ?_) hu v p.end_mem_support
+  refine p.mem_of_adj_closed (fun a b _ h => ?_) hu v p.end_mem_support
   rw [deleteEdges_adj] at h
-  exact h.1.2.2
+  exact h.1.2.1
 
 /-! ### The side of a vertex -/
 
 section Side
 
 variable (G s E r) in
-/-- The vertices reachable from `r` by a walk inside `s` that avoids the edges of `E`. -/
-def side : Set V := {w | ((G.onSet s).deleteEdges E).Reachable r w}
+/-- The vertices of the component of `r` in the graph of the edges inside `s` without the edges of
+`E`: those reachable from `r` by a walk inside `s` that avoids the edges of `E`. -/
+def componentAvoiding : Set V :=
+  {w | (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E).Reachable r w}
 
-theorem self_mem_side : r ∈ G.side s E r := Reachable.refl r
+theorem self_mem_componentAvoiding : r ∈ G.componentAvoiding s E r := Reachable.refl r
 
-theorem side_subset (hr : r ∈ s) : G.side s E r ⊆ s := fun _ h => mem_of_reachable_deleteEdges hr h
+theorem componentAvoiding_subset (hr : r ∈ s) : G.componentAvoiding s E r ⊆ s :=
+  fun _ h => mem_of_reachable_deleteEdges hr h
 
-theorem mem_side_of_adj {a b : V} (ha : a ∈ G.side s E r)
-    (h : ((G.onSet s).deleteEdges E).Adj a b) : b ∈ G.side s E r :=
+theorem mem_componentAvoiding_of_adj {a b : V} (ha : a ∈ G.componentAvoiding s E r)
+    (h : (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E).Adj a b) :
+    b ∈ G.componentAvoiding s E r :=
   Reachable.trans ha h.reachable
 
-theorem mem_diff_side_of_adj {a b : V} (ha : a ∈ s \ G.side s E r)
-    (h : ((G.onSet s).deleteEdges E).Adj a b) : b ∈ s \ G.side s E r := by
-  refine ⟨?_, fun hb => ha.2 (mem_side_of_adj hb h.symm)⟩
+theorem mem_diff_componentAvoiding_of_adj {a b : V} (ha : a ∈ s \ G.componentAvoiding s E r)
+    (h : (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E).Adj a b) :
+    b ∈ s \ G.componentAvoiding s E r := by
+  refine ⟨?_, fun hb => ha.2 (mem_componentAvoiding_of_adj hb h.symm)⟩
   rw [deleteEdges_adj] at h
-  exact h.1.2.2
+  exact h.1.2.1
 
 /-- The only edges between the side of `r` and the rest of `s` are edges of `E`. -/
-theorem mem_of_adj_side (hr : r ∈ s) {a b : V} (ha : a ∈ G.side s E r)
-    (hb : b ∈ s \ G.side s E r) (h : G.Adj a b) : s(a, b) ∈ E := by
+theorem mem_of_adj_componentAvoiding (hr : r ∈ s) {a b : V} (ha : a ∈ G.componentAvoiding s E r)
+    (hb : b ∈ s \ G.componentAvoiding s E r) (h : G.Adj a b) : s(a, b) ∈ E := by
   by_contra he
-  exact hb.2 (mem_side_of_adj ha (by
-    rw [deleteEdges_adj]; exact ⟨⟨h, side_subset hr ha, hb.1⟩, he⟩))
+  exact hb.2 (mem_componentAvoiding_of_adj ha (by
+    rw [deleteEdges_adj]; exact ⟨⟨componentAvoiding_subset hr ha, hb.1, h⟩, he⟩))
 
 /-- The side of `r` is connected by its inside edges. -/
-theorem connectedOn_side : G.ConnectedOn (G.side s E r) r := by
-  refine ⟨self_mem_side, fun w hw => ?_⟩
+theorem connectedOn_componentAvoiding : G.ConnectedOn (G.componentAvoiding s E r) r := by
+  refine ⟨self_mem_componentAvoiding, fun w hw => ?_⟩
   obtain ⟨q⟩ := hw
-  have hq := q.mem_of_closed (fun _ _ ha h => mem_side_of_adj ha h) self_mem_side
-  refine reachable_onSet_of_walk (q.mapLe ((deleteEdges_le _).trans onSet_le)) ?_
+  have hq := q.mem_of_adj_closed (fun _ _ ha h => mem_componentAvoiding_of_adj ha h)
+    self_mem_componentAvoiding
+  refine reachable_spanningCoe_induce_top_of_walk
+    (q.mapLe ((deleteEdges_le _).trans (Subgraph.spanningCoe_le _))) ?_
   rwa [Walk.support_mapLe_eq_support]
 
 /-- A vertex of `s` outside the side of `r` from which every vertex of `s` outside that side can be
 reached avoiding `E` connects that part of `s`. -/
-theorem connectedOn_diff_side (hx : x ∈ s \ G.side s E r)
-    (h : ∀ w ∈ s \ G.side s E r, ((G.onSet s).deleteEdges E).Reachable x w) :
-    G.ConnectedOn (s \ G.side s E r) x := by
+theorem connectedOn_diff_componentAvoiding (hx : x ∈ s \ G.componentAvoiding s E r)
+    (h : ∀ w ∈ s \ G.componentAvoiding s E r,
+      (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E).Reachable x w) :
+    G.ConnectedOn (s \ G.componentAvoiding s E r) x := by
   refine ⟨hx, fun w hw => ?_⟩
   obtain ⟨q⟩ := h w hw
-  have hq := q.mem_of_closed (fun _ _ ha h => mem_diff_side_of_adj ha h) hx
-  refine reachable_onSet_of_walk (q.mapLe ((deleteEdges_le _).trans onSet_le)) ?_
+  have hq := q.mem_of_adj_closed (fun _ _ ha h => mem_diff_componentAvoiding_of_adj ha h) hx
+  refine reachable_spanningCoe_induce_top_of_walk
+    (q.mapLe ((deleteEdges_le _).trans (Subgraph.spanningCoe_le _))) ?_
   rwa [Walk.support_mapLe_eq_support]
 
 /-- Every vertex of `s` can be reached avoiding `E` from `r` or from an end of an edge of `E`. -/
 theorem reachable_or_exists (hconn : G.ConnectedOn s r) (hw : w ∈ s) :
-    ((G.onSet s).deleteEdges E).Reachable r w ∨
-      ∃ e ∈ E, ∃ t ∈ e, ((G.onSet s).deleteEdges E).Reachable t w := by
+    (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E).Reachable r w ∨
+      ∃ e ∈ E, ∃ t ∈ e, (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E).Reachable t w := by
   obtain ⟨p⟩ := hconn.2 w hw
-  suffices ∀ {a b : V} (p : (G.onSet s).Walk a b),
-      (((G.onSet s).deleteEdges E).Reachable r a ∨
-        ∃ e ∈ E, ∃ t ∈ e, ((G.onSet s).deleteEdges E).Reachable t a) →
-      (((G.onSet s).deleteEdges E).Reachable r b ∨
-        ∃ e ∈ E, ∃ t ∈ e, ((G.onSet s).deleteEdges E).Reachable t b) from
+  set H := ((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E
+  suffices ∀ {a b : V} (p : ((⊤ : G.Subgraph).induce s).spanningCoe.Walk a b),
+      (H.Reachable r a ∨ ∃ e ∈ E, ∃ t ∈ e, H.Reachable t a) →
+      (H.Reachable r b ∨ ∃ e ∈ E, ∃ t ∈ e, H.Reachable t b) from
     this p (Or.inl (Reachable.refl r))
   intro a b p
   induction p with
@@ -192,7 +190,7 @@ theorem reachable_or_exists (hconn : G.ConnectedOn s r) (hw : w ∈ s) :
     apply ih
     by_cases he : s(a, a') ∈ E
     · exact Or.inr ⟨_, he, a', Sym2.mem_mk_right _ _, Reachable.refl _⟩
-    · have hadj : ((G.onSet s).deleteEdges E).Adj a a' := by
+    · have hadj : H.Adj a a' := by
         rw [deleteEdges_adj]; exact ⟨h, he⟩
       rcases ha with ha | ⟨e, heE, t, ht, ha⟩
       · exact Or.inl (ha.trans hadj.reachable)
@@ -202,13 +200,15 @@ end Side
 
 /-- An edge on no cycle inside `s` is a bridge of the edges inside `s`. -/
 theorem NoCycleOn.not_reachable (hno : G.NoCycleOn s s(r, x)) (hrx : G.Adj r x) (hr : r ∈ s)
-    (hx : x ∈ s) : ¬((G.onSet s).deleteEdges {s(r, x)}).Reachable r x := by
+    (hx : x ∈ s) :
+    ¬(((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges {s(r, x)}).Reachable r x := by
   intro h
-  obtain ⟨u, c, hc, he⟩ := (adj_and_reachable_delete_edges_iff_exists_cycle (G := G.onSet s)).1
-    ⟨⟨hrx, hr, hx⟩, h⟩
-  refine hno (c.mapLe onSet_le) (hc.mapLe onSet_le) ?_ (by rwa [Walk.edges_mapLe_eq_edges])
+  obtain ⟨u, c, hc, he⟩ := (adj_and_reachable_delete_edges_iff_exists_cycle
+    (G := ((⊤ : G.Subgraph).induce s).spanningCoe)).1 ⟨⟨hr, hx, hrx⟩, h⟩
+  refine hno (c.mapLe (Subgraph.spanningCoe_le _)) (hc.mapLe (Subgraph.spanningCoe_le _)) ?_
+    (by rwa [Walk.edges_mapLe_eq_edges])
   rw [Walk.support_mapLe_eq_support]
-  exact hc.mem_of_onSet
+  exact hc.mem_of_spanningCoe_induce_top
 
 /-- If no vertex of `s` is adjacent to `r`, then `s` is `{r}`. -/
 theorem ConnectedOn.eq_singleton (hconn : G.ConnectedOn s r) (h : ∀ x ∈ s, ¬G.Adj r x) :
@@ -217,7 +217,7 @@ theorem ConnectedOn.eq_singleton (hconn : G.ConnectedOn s r) (h : ∀ x ∈ s, �
   obtain ⟨p⟩ := hconn.2 w hw
   cases p with
   | nil => rfl
-  | cons hp _ => exact absurd hp.1 (h _ hp.2.2)
+  | cons hp _ => exact absurd hp.2.2 (h _ hp.2.1)
 
 /-! ### The splits -/
 
@@ -232,8 +232,8 @@ theorem exists_split_of_noCycleOn (hconn : G.ConnectedOn s r) (hxs : x ∈ s) (h
         (∀ w ∈ c.support, w ∈ A) ∨ (∀ w ∈ c.support, w ∈ B)) ∧
       (∀ ⦃a b⦄ (q : G.Walk a b), (∀ w ∈ q.support, w ∈ s) → s(r, x) ∉ q.edges →
         (a ∈ A → ∀ w ∈ q.support, w ∈ A) ∧ (a ∈ B → ∀ w ∈ q.support, w ∈ B)) := by
-  set A := G.side s {s(r, x)} r
-  have hAs : A ⊆ s := side_subset hconn.1
+  set A := G.componentAvoiding s {s(r, x)} r
+  have hAs : A ⊆ s := componentAvoiding_subset hconn.1
   have hxA : x ∉ A := hno.not_reachable hrx hconn.1 hxs
   have hxB : x ∈ s \ A := ⟨hxs, hxA⟩
   have hwalk : ∀ ⦃a b⦄ (q : G.Walk a b), (∀ w ∈ q.support, w ∈ s) → s(r, x) ∉ q.edges →
@@ -241,10 +241,11 @@ theorem exists_split_of_noCycleOn (hconn : G.ConnectedOn s r) (hxs : x ∈ s) (h
     intro a b q hq he
     have hE : ∀ e ∈ q.edges, e ∉ ({s(r, x)} : Set (Sym2 V)) := by
       rintro e hq' rfl; exact he hq'
-    exact ⟨q.mem_of_closed_of_avoid (fun _ _ ha h => mem_side_of_adj ha h) hq hE,
-      q.mem_of_closed_of_avoid (fun _ _ ha h => mem_diff_side_of_adj ha h) hq hE⟩
-  refine ⟨A, s \ A, (union_sdiff_cancel hAs).symm, disjoint_sdiff_right, connectedOn_side,
-    connectedOn_diff_side hxB fun w hw => ?_, fun a b ha hb h => ?_, fun u c hc hcs => ?_, hwalk⟩
+    exact ⟨q.mem_of_adj_closed_of_avoid (fun _ _ ha h => mem_componentAvoiding_of_adj ha h) hq hE,
+      q.mem_of_adj_closed_of_avoid (fun _ _ ha h => mem_diff_componentAvoiding_of_adj ha h) hq hE⟩
+  refine ⟨A, s \ A, (union_sdiff_cancel hAs).symm, disjoint_sdiff_right,
+    connectedOn_componentAvoiding, connectedOn_diff_componentAvoiding hxB fun w hw => ?_,
+    fun a b ha hb h => ?_, fun u c hc hcs => ?_, hwalk⟩
   · rcases reachable_or_exists hconn hw.1 with h | ⟨e, he, t, ht, h⟩
     · exact absurd h hw.2
     · rw [mem_singleton_iff] at he
@@ -252,11 +253,11 @@ theorem exists_split_of_noCycleOn (hconn : G.ConnectedOn s r) (hxs : x ∈ s) (h
       rcases Sym2.mem_iff.1 ht with rfl | rfl
       · exact absurd h hw.2
       · exact h
-  · have := mem_of_adj_side hconn.1 ha hb h
+  · have := mem_of_adj_componentAvoiding hconn.1 ha hb h
     rw [mem_singleton_iff, Sym2.eq_iff] at this
     rcases this with ⟨h1, h2⟩ | ⟨-, h2⟩
     · exact ⟨h1, h2⟩
-    · exact absurd (h2 ▸ self_mem_side) hb.2
+    · exact absurd (h2 ▸ self_mem_componentAvoiding) hb.2
   · have hne := hno c hc hcs
     by_cases hu : u ∈ A
     · exact Or.inl ((hwalk c hcs hne).1 hu)
@@ -333,23 +334,29 @@ theorem IsCactus.exists_split_of_mem_edges (hG : G.IsCactus) (hconn : G.Connecte
   classical
   have hr := hconn.1
   have hxs : x ∈ s := hcs x (c.snd_mem_support_of_mem_edges he)
-  have hreach : ((G.onSet s).deleteEdges {s(r, x)}).Reachable r x :=
-    ((adj_and_reachable_delete_edges_iff_exists_cycle (G := G.onSet s)).2
-      ⟨u, c.transfer _ fun _ he => c.mem_edgeSet_onSet hcs he, hc.transfer _,
+  have hreach : (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges {s(r, x)}).Reachable r x :=
+    ((adj_and_reachable_delete_edges_iff_exists_cycle
+      (G := ((⊤ : G.Subgraph).induce s).spanningCoe)).2
+      ⟨u, c.transfer _ fun _ he => c.mem_edgeSet_spanningCoe_induce_top hcs he, hc.transfer _,
         by rwa [Walk.edges_transfer]⟩).2
-  have hle : (G.onSet s).deleteEdges {s(r, x)} ≤ G := (deleteEdges_le _).trans onSet_le
-  obtain ⟨W, hW⟩ : ∃ W : ((G.onSet s).deleteEdges {s(r, x)}).Walk r x, W.IsPath :=
+  have hle : ((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges {s(r, x)} ≤ G :=
+    (deleteEdges_le _).trans (Subgraph.spanningCoe_le _)
+  obtain ⟨W, hW⟩ :
+      ∃ W : (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges {s(r, x)}).Walk r x, W.IsPath :=
     ⟨_, hreach.some.bypass_isPath⟩
-  obtain ⟨y, hy, Q, hW⟩ : ∃ (y : V) (_ : ((G.onSet s).deleteEdges {s(r, x)}).Adj r y)
-      (Q : ((G.onSet s).deleteEdges {s(r, x)}).Walk y x), Q.IsPath ∧ r ∉ Q.support := by
+  obtain ⟨y, hy, Q, hW⟩ : ∃ (y : V)
+      (_ : (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges {s(r, x)}).Adj r y)
+      (Q : (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges {s(r, x)}).Walk y x),
+      Q.IsPath ∧ r ∉ Q.support := by
     cases W with
     | nil => exact absurd rfl hrx.ne
     | cons hy Q =>
       rw [Walk.cons_isPath_iff] at hW
       exact ⟨_, hy, Q, hW⟩
   have hy' := hy
-  rw [deleteEdges_adj, onSet_adj, mem_singleton_iff] at hy'
-  obtain ⟨⟨hry, -, hys⟩, hyE⟩ := hy'
+  rw [deleteEdges_adj, Subgraph.spanningCoe_adj, Subgraph.induce_adj, Subgraph.top_adj,
+    mem_singleton_iff] at hy'
+  obtain ⟨⟨-, hys, hry⟩, hyE⟩ := hy'
   have hxy : x ≠ y := by rintro rfl; exact hyE rfl
   set P : G.Walk x y := (Q.mapLe hle).reverse with hPdef
   have hP : P.IsPath := (hW.1.mapLe hle).reverse
@@ -360,9 +367,9 @@ theorem IsCactus.exists_split_of_mem_edges (hG : G.IsCactus) (hconn : G.Connecte
     rw [hPdef, Walk.support_reverse]
     intro w hw
     rw [List.mem_reverse, Walk.support_mapLe_eq_support] at hw
-    refine Q.mem_of_closed (fun a b _ h => ?_) hys w hw
+    refine Q.mem_of_adj_closed (fun a b _ h => ?_) hys w hw
     rw [deleteEdges_adj] at h
-    exact h.1.2.2
+    exact h.1.2.1
   set E : Set (Sym2 V) := {s(r, x), s(r, y)} with hEdef
   set C := Walk.cons hrx (P.concat hry.symm) with hCdef
   have hCedges : C.edges = s(r, x) :: (P.edges ++ [s(y, r)]) := by
@@ -397,12 +404,13 @@ theorem IsCactus.exists_split_of_mem_edges (hG : G.IsCactus) (hconn : G.Connecte
     rcases heE with rfl | rfl
     · exact hrP (P.fst_mem_support_of_mem_edges he)
     · exact hrP (P.fst_mem_support_of_mem_edges he)
-  set A := G.side s E r with hAdef
-  have hAs : A ⊆ s := side_subset hr
+  set A := G.componentAvoiding s E r with hAdef
+  have hAs : A ⊆ s := componentAvoiding_subset hr
   have hxA : x ∉ A := by
     intro hx
     have hE : {s(r, y)} ∪ {s(r, x)} = E := by rw [hEdef, singleton_union, pair_comm]
-    have h2 : (((G.onSet s).deleteEdges {s(r, y)}).deleteEdges {s(r, x)}).Reachable r x := by
+    have h2 : ((((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges {s(r, y)}).deleteEdges
+        {s(r, x)}).Reachable r x := by
       rw [deleteEdges_deleteEdges, hE]; exact hx
     have hne : s(r, x) ≠ s(r, y) := by
       rw [Ne, Sym2.eq_iff]
@@ -410,9 +418,12 @@ theorem IsCactus.exists_split_of_mem_edges (hG : G.IsCactus) (hconn : G.Connecte
       · exact hxy h
       · exact hry.ne h
     obtain ⟨w, c', hc', he'⟩ := (adj_and_reachable_delete_edges_iff_exists_cycle
-      (G := (G.onSet s).deleteEdges {s(r, y)})).1 ⟨by
-        rw [deleteEdges_adj, onSet_adj, mem_singleton_iff]; exact ⟨⟨hrx, hr, hxs⟩, hne⟩, h2⟩
-    have hle₂ : (G.onSet s).deleteEdges {s(r, y)} ≤ G := (deleteEdges_le _).trans onSet_le
+      (G := ((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges {s(r, y)})).1 ⟨by
+        rw [deleteEdges_adj, Subgraph.spanningCoe_adj, Subgraph.induce_adj, Subgraph.top_adj,
+          mem_singleton_iff]
+        exact ⟨⟨hr, hxs, hrx⟩, hne⟩, h2⟩
+    have hle₂ : ((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges {s(r, y)} ≤ G :=
+      (deleteEdges_le _).trans (Subgraph.spanningCoe_le _)
     have hsub := hG.2 (c'.mapLe hle₂) C (hc'.mapLe hle₂) hC s(r, x)
       (by rwa [Walk.edges_mapLe_eq_edges]) hrxC
     have hry' : s(r, y) ∈ (c'.mapLe hle₂).edges := by
@@ -423,14 +434,19 @@ theorem IsCactus.exists_split_of_mem_edges (hG : G.IsCactus) (hconn : G.Connecte
     exact this.2 rfl
   have hxB : x ∈ s \ A := ⟨hxs, hxA⟩
   have hPB : ∀ w ∈ P.support, w ∈ s \ A :=
-    P.mem_of_closed_of_avoid (fun _ _ ha h => mem_diff_side_of_adj ha h) hPs hPE hxB
-  have hxy' : ((G.onSet s).deleteEdges E).Reachable x y := P.reachable_of_avoid hPs hPE
+    P.mem_of_adj_closed_of_avoid (fun _ _ ha h => mem_diff_componentAvoiding_of_adj ha h) hPs hPE
+      hxB
+  have hxy' : (((⊤ : G.Subgraph).induce s).spanningCoe.deleteEdges E).Reachable x y :=
+    P.reachable_of_avoid hPs hPE
   have hwalk : ∀ ⦃a b⦄ (q : G.Walk a b), (∀ w ∈ q.support, w ∈ s) → (∀ e ∈ q.edges, e ∉ E) →
       (a ∈ A → ∀ w ∈ q.support, w ∈ A) ∧ (a ∈ s \ A → ∀ w ∈ q.support, w ∈ s \ A) :=
-    fun _ _ q hq hE => ⟨q.mem_of_closed_of_avoid (fun _ _ ha h => mem_side_of_adj ha h) hq hE,
-      q.mem_of_closed_of_avoid (fun _ _ ha h => mem_diff_side_of_adj ha h) hq hE⟩
+    fun _ _ q hq hE =>
+      ⟨q.mem_of_adj_closed_of_avoid (fun _ _ ha h => mem_componentAvoiding_of_adj ha h) hq hE,
+        q.mem_of_adj_closed_of_avoid (fun _ _ ha h => mem_diff_componentAvoiding_of_adj ha h) hq
+          hE⟩
   refine ⟨y, hry, P, A, s \ A, hxy, hP, (union_sdiff_cancel hAs).symm, disjoint_sdiff_right,
-    connectedOn_side, connectedOn_diff_side hxB fun w hw => ?_, hPB, ?_, ?_, ?_⟩
+    connectedOn_componentAvoiding, connectedOn_diff_componentAvoiding hxB fun w hw => ?_, hPB, ?_,
+    ?_, ?_⟩
   · rcases reachable_or_exists hconn hw.1 with h | ⟨e, he, t, ht, h⟩
     · exact absurd h hw.2
     · rw [hEdef, mem_insert_iff, mem_singleton_iff] at he
@@ -444,10 +460,10 @@ theorem IsCactus.exists_split_of_mem_edges (hG : G.IsCactus) (hconn : G.Connecte
     have hrc' : r ∈ c'.support := by
       rw [← Walk.mem_verts_toSubgraph, hsub, Walk.mem_verts_toSubgraph]
       exact C.start_mem_support
-    exact (hc'B r hrc').2 self_mem_side
+    exact (hc'B r hrc').2 self_mem_componentAvoiding
   · intro a b ha hb h
-    have hbr : b ≠ r := fun hbr => hb.2 (hbr ▸ self_mem_side)
-    have := mem_of_adj_side hr ha hb h
+    have hbr : b ≠ r := fun hbr => hb.2 (hbr ▸ self_mem_componentAvoiding)
+    have := mem_of_adj_componentAvoiding hr ha hb h
     rw [hEdef, mem_insert_iff, mem_singleton_iff] at this
     rcases this with h' | h' <;> rw [Sym2.eq_iff] at h'
     · rcases h' with ⟨h1, h2⟩ | ⟨-, h2⟩
