@@ -301,6 +301,42 @@ theorem IsContourScale.exists_inner_side [Nontrivial V] (hG : G.IsCactus)
     simp only [mul_im, ofReal_re, I_im, mul_one, ofReal_im, I_re, mul_zero, add_zero]
     linarith
 
+/-- The points of the segment from the head of a dart of the outer face walk to the end of its
+offset segment, other than the head, lie outside every cycle. -/
+theorem IsContourScale.segment_cornerIn_outside [Nontrivial V] (hG : G.IsCactus) {w : V}
+    (c : G.Walk w w) (k : ZMod T.len) {y : ℂ}
+    (hy : y ∈ segment ℝ (D.pos (T.dart k).2) (D.cornerIn ε (T.dart k).2 (T.dart k).1))
+    (hyx : y ≠ D.pos (T.dart k).2) : y ∈ D.outside c := by
+  set x := (T.dart k).2
+  set m := D.cornerIn ε (T.dart k).2 (T.dart k).1
+  have hmc : m ∈ D.contour T ε := cornerIn_mem_contour ε k
+  have hne : m - D.pos x ≠ 0 := by
+    rw [sub_ne_zero]
+    intro h
+    exact Set.disjoint_left.1 hs.disjoint_image hmc (h ▸ D.pos_mem_image x)
+  rw [segment_eq_image'] at hy
+  obtain ⟨l, ⟨hl0, hl1⟩, rfl⟩ := hy
+  have hl : 0 < l := by
+    refine lt_of_le_of_ne hl0 (Ne.symm fun h => hyx ?_)
+    simp [h]
+  have hseg : segment ℝ (D.pos x + l • (m - D.pos x)) m =
+      (fun t : ℝ => D.pos x + t * (m - D.pos x)) '' Icc l 1 := by
+    have h := segment_add_mul (D.pos x) (m - D.pos x) l 1
+    rw [uIcc_of_le hl1, ofReal_one, one_mul, add_sub_cancel] at h
+    rw [real_smul]
+    exact h
+  have hdisj : Disjoint (segment ℝ (D.pos x + l • (m - D.pos x)) m) (D.polygon c) := by
+    rw [hseg, Set.disjoint_left]
+    rintro _ ⟨t, ⟨h1, h2⟩, rfl⟩ hp
+    have hin : D.pos x + t * (m - D.pos x) ∈ segment ℝ (D.pos x) m ∩ D.image := by
+      refine ⟨?_, D.polygon_subset_image c hp⟩
+      rw [segment_eq_image']
+      exact ⟨t, ⟨by linarith, h2⟩, by simp only [real_smul]⟩
+    rw [hs.segment_cornerIn_inter_image k, mem_singleton_iff, add_eq_left] at hin
+    exact (mul_ne_zero (ofReal_ne_zero.2 (by linarith)) hne) hin
+  exact (convex_segment _ _).isPreconnected.subset_outside hdisj (right_mem_segment ℝ _ _)
+    (hs.contour_subset_outside hG c hmc) (left_mem_segment ℝ _ _)
+
 /-- The points of the segment from a vertex to its marked point, other than the vertex, lie outside
 every cycle. -/
 theorem IsContourScale.segment_markPoint_outside [Nontrivial V] (hG : G.IsCactus)
@@ -339,8 +375,9 @@ theorem IsContourScale.segment_markPoint_outside [Nontrivial V] (hG : G.IsCactus
 /-- The cross-cut through two distinct edges of a cycle, given by their darts in the outer face
 walk: from the offset of the middle of the first edge across it, inside the cycle to the middle of
 the second edge, and across it to its offset. It meets the contour in its ends, lies inside the
-contour otherwise, meets the drawing in the two middles, misses the segments of the marked points,
-and near each middle is the line through the middle perpendicular to the edge. -/
+contour otherwise, meets the drawing in the two middles, misses the segment from the head of each
+dart of the outer face walk to the end of its offset segment, and near each middle is the line
+through the middle perpendicular to the edge. -/
 theorem IsContourScale.crossCut_cycle [Nontrivial V] (hG : G.IsCactus) (hD : D.IsRegular)
     {w : V} {c : G.Walk w w} (hc : c.IsCycle) {j k : ZMod T.len}
     (hj : s((T.dart j).1, (T.dart j).2) ∈ c.edges) (hk : s((T.dart k).1, (T.dart k).2) ∈ c.edges)
@@ -353,7 +390,7 @@ theorem IsContourScale.crossCut_cycle [Nontrivial V] (hG : G.IsCactus) (hD : D.I
         (D.contour T ε).inside ∧
       L ∩ D.image = {midpoint ℝ (D.pos (T.dart j).1) (D.pos (T.dart j).2),
         midpoint ℝ (D.pos (T.dart k).1) (D.pos (T.dart k).2)} ∧
-      (∀ x, Disjoint L (segment ℝ (D.pos x) (D.markPoint T ε x))) ∧
+      (∀ i, Disjoint L (segment ℝ (D.pos (T.dart i).2) (D.cornerIn ε (T.dart i).2 (T.dart i).1))) ∧
       (∃ ρ > 0, ∀ z ∈ ball (midpoint ℝ (D.pos (T.dart j).1) (D.pos (T.dart j).2)) ρ,
         (z ∈ L ↔ ((z - midpoint ℝ (D.pos (T.dart j).1) (D.pos (T.dart j).2)) *
           conj (D.pos (T.dart j).2 - D.pos (T.dart j).1)).re = 0)) ∧
@@ -587,11 +624,13 @@ theorem IsContourScale.crossCut_cycle [Nontrivial V] (hG : G.IsCactus) (hD : D.I
     · rintro y (rfl | rfl)
       · exact ⟨Or.inl (Or.inl (right_mem_segment ℝ _ _)), hmjimg⟩
       · exact ⟨Or.inr (left_mem_segment ℝ _ _), hmkimg⟩
-  · -- The segments of the marked points are near their vertices or outside the cycle.
-    intro x
+  · -- The segments to the ends of the offset segments are near their vertices or outside the
+    -- cycle.
+    intro n
     rw [Set.disjoint_left]
     intro y hy hyx
-    have hyb := hs.segment_markPoint_subset (T := T) hG hD x hyx
+    set x := (T.dart n).2
+    have hyb := hs.segment_cornerIn_subset n hyx
     rw [mem_ball] at hyb
     have hfar : ∀ (i : ZMod T.len) (t : ℝ), |t| ≤ ε → y = midpoint ℝ (D.pos (T.dart i).1)
         (D.pos (T.dart i).2) + D.udir (T.dart i).2 (T.dart i).1 * (t * I) → False := by
@@ -607,7 +646,7 @@ theorem IsContourScale.crossCut_cycle [Nontrivial V] (hG : G.IsCactus) (hD : D.I
       · have hyne : y ≠ D.pos x := fun h' =>
           Set.disjoint_left.1 (hD c hc) (h' ▸ D.pos_mem_image x) h
         exact Set.disjoint_left.1 (D.disjoint_inside_outside c) h
-          (hs.segment_markPoint_outside hG hD c x hyx hyne)
+          (hs.segment_cornerIn_outside hG c n hyx hyne)
       · exact hfar j 0 (by simp [hε.le]) (by rw [h]; simp [hmj])
       · exact hfar k 0 (by simp [hε.le]) (by rw [h]; simp [hmk])
     · rw [hNk] at hy

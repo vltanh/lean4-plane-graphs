@@ -13,14 +13,16 @@ and `T` its outer face walk. For every small enough `ε > 0`, the contour at dis
 3. lies outside every cycle, and is made of the offset segments of the darts of the outer face
    walk, parallel to their edges at distance `ε` on their right, and of arcs of radius `ε` around
    the vertices;
-4. has a point `markPoint v` for each vertex `v`, injective in `v`, such that the segment from the
-   point of `v` to `markPoint v` meets the contour only in `markPoint v` and the drawing only in the
-   point of `v`;
+4. meets the segment from the head of each dart of the outer face walk to the end of its offset
+   segment only in that end; has a point `markPoint v` for each vertex `v`, one of these ends,
+   injective in `v`, such that the segment from the point of `v` to `markPoint v` meets the contour
+   only in `markPoint v` and the drawing only in the point of `v`;
 5. has cross-cuts through the cuts of the graph: for a bridge, the segment across it at its middle
    between its two offset segments; for two edges of a cycle, an arc from the offset of the middle
    of one edge across it, inside the cycle to the middle of the other edge and across it to its
    offset. A cross-cut meets the contour in its ends, lies inside the contour otherwise, meets the
-   drawing in the middles of the edges that it crosses, and misses the segments of item 4;
+   drawing in the middles of the edges that it crosses, and misses the segments from the heads of
+   the darts to the ends of their offset segments;
 6. near the middle of an edge that it crosses, a cross-cut is the segment through the middle
    perpendicular to the edge, so that the two halves of the edge lie on different sides of it.
 
@@ -56,6 +58,9 @@ structure ContourProperties (T : D.OuterTour) (ε : ℝ) : Prop where
       t * (D.pos (T.dart k).2 - D.pos (T.dart k).1) -
         ε * I * D.udir (T.dart k).1 (T.dart k).2) '' Icc a b
   cornerArc_subset : ∀ k, D.cornerArc ε (T.dart k).2 (T.dart k).1 ⊆ sphere (D.pos (T.dart k).2) ε
+  segment_cornerIn_inter_contour : ∀ k,
+    segment ℝ (D.pos (T.dart k).2) (D.cornerIn ε (T.dart k).2 (T.dart k).1) ∩ D.contour T ε =
+      {D.cornerIn ε (T.dart k).2 (T.dart k).1}
   markPoint_mem : ∀ v, D.markPoint T ε v ∈ D.contour T ε
   markPoint_injective : Function.Injective (D.markPoint T ε)
   segment_markPoint_inter_contour : ∀ v,
@@ -63,7 +68,9 @@ structure ContourProperties (T : D.OuterTour) (ε : ℝ) : Prop where
   segment_markPoint_inter_image : ∀ v,
     segment ℝ (D.pos v) (D.markPoint T ε v) ∩ D.image = {D.pos v}
   /-- The cross-cut through a bridge: the segment across it at its middle, between its two offset
-  segments. Near the middle, it is the line through the middle perpendicular to the edge. -/
+  segments. It misses the segment from the head of each dart of the outer face walk to the end of
+  its offset segment, and near the middle, it is the line through the middle perpendicular to the
+  edge. -/
   crossCut_bridge : ∀ ⦃u v : V⦄, G.Adj u v →
     (∀ ⦃w : V⦄ (c : G.Walk w w), c.IsCycle → s(u, v) ∉ c.edges) →
     IsArc (segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u)) (D.offsetMid ε u v)
@@ -74,15 +81,16 @@ structure ContourProperties (T : D.OuterTour) (ε : ℝ) : Prop where
         {D.offsetMid ε u v, D.offsetMid ε v u} ⊆ (D.contour T ε).inside ∧
       segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u) ∩ D.image =
         {midpoint ℝ (D.pos u) (D.pos v)} ∧
-      (∀ w, Disjoint (segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u))
-        (segment ℝ (D.pos w) (D.markPoint T ε w))) ∧
+      (∀ j, Disjoint (segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u))
+        (segment ℝ (D.pos (T.dart j).2) (D.cornerIn ε (T.dart j).2 (T.dart j).1))) ∧
       ∃ ρ > 0, ∀ z ∈ ball (midpoint ℝ (D.pos u) (D.pos v)) ρ,
         (z ∈ segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u) ↔
           ((z - midpoint ℝ (D.pos u) (D.pos v)) * conj (D.pos v - D.pos u)).re = 0)
   /-- The cross-cut through two distinct edges of a cycle, given by their darts in the outer face
   walk: from the offset of the middle of the first edge across it, inside the cycle to the middle
-  of the second edge, and across it to its offset. Near the middle of each edge, it is the line
-  through the middle perpendicular to the edge. -/
+  of the second edge, and across it to its offset. It misses the segment from the head of each dart
+  of the outer face walk to the end of its offset segment, and near the middle of each edge, it is
+  the line through the middle perpendicular to the edge. -/
   crossCut_cycle : ∀ ⦃w : V⦄ (c : G.Walk w w), c.IsCycle → ∀ j k : ZMod T.len,
     s((T.dart j).1, (T.dart j).2) ∈ c.edges → s((T.dart k).1, (T.dart k).2) ∈ c.edges →
     s((T.dart j).1, (T.dart j).2) ≠ s((T.dart k).1, (T.dart k).2) →
@@ -94,7 +102,7 @@ structure ContourProperties (T : D.OuterTour) (ε : ℝ) : Prop where
         (D.contour T ε).inside ∧
       L ∩ D.image = {midpoint ℝ (D.pos (T.dart j).1) (D.pos (T.dart j).2),
         midpoint ℝ (D.pos (T.dart k).1) (D.pos (T.dart k).2)} ∧
-      (∀ x, Disjoint L (segment ℝ (D.pos x) (D.markPoint T ε x))) ∧
+      (∀ i, Disjoint L (segment ℝ (D.pos (T.dart i).2) (D.cornerIn ε (T.dart i).2 (T.dart i).1))) ∧
       (∃ ρ > 0, ∀ z ∈ ball (midpoint ℝ (D.pos (T.dart j).1) (D.pos (T.dart j).2)) ρ,
         (z ∈ L ↔ ((z - midpoint ℝ (D.pos (T.dart j).1) (D.pos (T.dart j).2)) *
           conj (D.pos (T.dart j).2 - D.pos (T.dart j).1)).re = 0)) ∧
@@ -124,11 +132,12 @@ theorem IsRegular.exists_contourProperties (hG : G.IsCactus) (hD : D.IsRegular) 
       cornerArc_subset := fun k z hz => by
         rw [mem_sphere, dist_eq]
         exact hs.norm_cornerArc (T.ne k).symm hz
+      segment_cornerIn_inter_contour := hs.segment_cornerIn_inter_contour
       markPoint_mem := markPoint_mem_contour hG hD
       markPoint_injective := hs.markPoint_injective hG hD
       segment_markPoint_inter_contour := hs.segment_markPoint_inter_contour hG hD
       segment_markPoint_inter_image := hs.segment_markPoint_inter_image hG hD
-      crossCut_bridge := fun _ _ huv hb => hs.crossCut_bridge hG hD huv hb
+      crossCut_bridge := fun _ _ huv hb => hs.crossCut_bridge hG huv hb
       crossCut_cycle := fun _ _ hc _ _ hj hk hjk => hs.crossCut_cycle hG hD hc hj hk hjk }
   -- The offset segment in the frame of the tail, rescaled to the edge.
   have h1 := hs.cornerCot_lt (T.adj (k - 1)).symm
