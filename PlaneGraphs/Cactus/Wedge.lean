@@ -50,6 +50,14 @@ described by linear inequalities in the coordinates of a frame.
 
 The construction is direct and elementary: it uses neither the Jordan curve theorem nor any result
 on plane graphs.
+
+## References
+
+* Cactus graphs are outerplanar, and their plane drawings are folklore; the construction here is
+  the package's own proof.
+* E. A. Dinitz, A. V. Karzanov, M. V. Lomonosov, *On the structure of the system of minimum edge
+  cuts of a graph*, in *Studies in Discrete Optimization* (A. A. Fridman, ed.), Nauka, Moscow, 1976,
+  290-306 (in Russian), Section 7: regular drawings, those with no point inside a cycle.
 -/
 
 @[expose] public section

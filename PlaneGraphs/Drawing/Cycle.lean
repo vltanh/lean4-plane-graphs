@@ -24,6 +24,10 @@ connected open set, each with the polygon as frontier.
 ## References
 
 * The Jordan curve theorem is ContinuumTheory's `exists_compl_range_circle_eq_union`.
+* E. A. Dinitz, A. V. Karzanov, M. V. Lomonosov, *On the structure of the system of minimum edge
+  cuts of a graph*, in *Studies in Discrete Optimization* (A. A. Fridman, ed.), Nauka, Moscow, 1976,
+  290-306 (in Russian), Section 7: regular drawings, those with no point inside a cycle. The proofs
+  here are the package's own.
 -/
 
 @[expose] public noncomputable section

@@ -29,11 +29,13 @@ classification:
   msc2020: ["05C10", "05C62", "05C38", "57M15"]
 
 sources:
-  - title: "Regular straight-line drawings of finite cactus graphs inside a wedge, their outer face walks, and Jordan curves around them"
+  - title: "The library PlaneGraphs: its proofs on regular straight-line drawings of finite cactus graphs inside a wedge, their outer face walks, and Jordan curves around them"
     type: "original-proof"
     relationship: "other"
     note: >-
-      The statements and the proofs are those of the library PlaneGraphs. The drawing is built by
+      The statements and the proofs are those of the library PlaneGraphs; the notions come from
+      the works below, and plane drawings of cactus graphs, which are outerplanar, are folklore.
+      The proofs are the library's own. The drawing is built by
       induction on the number of vertices, splitting the graph at a bridge or at the two edges of
       a cycle at a vertex and gluing drawings of the parts placed in regions described by linear
       inequalities. The outer face walk is the orbit of an outer dart under the face permutation.
@@ -61,6 +63,22 @@ sources:
       The faces of an embedded graph as the orbits of the face permutation of its rotation
       system. Cited for the notion; not read for this entry. The outer face walk is proved
       here for regular drawings of cactus graphs only, by an argument of the library.
+    author_endorsement: "n/a"
+  - title: "On the structure of the system of minimum edge cuts of a graph"
+    authors:
+      - "Efim A. Dinitz"
+      - "Alexander V. Karzanov"
+      - "Michael V. Lomonosov"
+    id: "Studies in Discrete Optimization (A. A. Fridman, ed.), Nauka, Moscow, 1976, 290-306 (in Russian)"
+    type: "paper"
+    location: "https://alexander-karzanov.net/ScannedOld/76_cactus_transl.pdf"
+    relationship: "background"
+    note: >-
+      Section 7, in the Russian original (the English translation at the location ends with
+      Section 5): the regularization of a plane drawing, regular drawings, and the contour of a
+      regular drawing of a cactus, the curve that bounds the drawing thickened and with the
+      insides of its cycles filled, with one side for each edge of a cycle and two for each other
+      edge. Cited for these notions; the proofs here are the library's own.
     author_endorsement: "n/a"
   - title: "Graphs on Surfaces"
     authors:
@@ -233,31 +251,31 @@ alignment:
       note: >-
         Ties the definition (every edge on at most one cycle) to the form in which two cycles
         share at most one vertex.
-    - source: "Original result"
+    - source: "Regular drawings (Dinitz, Karzanov and Lomonosov 1976, Section 7); plane drawings of cactus graphs, which are outerplanar, are folklore; the library's own proof"
       lean: "CactusDrawingsChallenge.exists_isRegular_image_subset_wedge"
       module: "CactusDrawings.Challenge"
       status: "proved"
       note: >-
         Opening angle in (0, pi), any radius, any direction; the given vertex at the apex.
-    - source: "Original result"
+    - source: "The library's own proof"
       lean: "CactusDrawingsChallenge.isOuterDart_of_isBridge"
       module: "CactusDrawings.Challenge"
       status: "proved"
       note: >-
         For every drawing of a finite graph.
-    - source: "Original result"
+    - source: "The library's own proof"
       lean: "CactusDrawingsChallenge.isOuterDart_iff_not_isOuterDart"
       module: "CactusDrawings.Challenge"
       status: "proved"
       note: >-
         For regular drawings of cactus graphs.
-    - source: "Original result; faces as orbits of the face permutation (Edmonds 1960)"
+    - source: "Faces as orbits of the face permutation (Edmonds 1960); the library's own proof"
       lean: "CactusDrawingsChallenge.nonempty_outerTour"
       module: "CactusDrawings.Challenge"
       status: "proved"
       note: >-
         For regular drawings of finite cactus graphs with at least two vertices.
-    - source: "Original result"
+    - source: "The contour of a regular drawing of a cactus (Dinitz, Karzanov and Lomonosov 1976, Section 7); the library's own proof"
       lean: "CactusDrawingsChallenge.exists_contour"
       module: "CactusDrawings.Challenge"
       status: "proved"

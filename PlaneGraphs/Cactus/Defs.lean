@@ -17,7 +17,7 @@ cycles with distinct subgraphs share at most one vertex.
 ## References
 
 * F. Harary, G. E. Uhlenbeck, *On the number of Husimi trees, I*, Proc. Nat. Acad. Sci. U.S.A. 39
-  (1953), 315-322: cactus graphs.
+  (1953), 315-322: cactus graphs, under the name of Husimi trees.
 -/
 
 @[expose] public section

@@ -28,6 +28,14 @@ and `T` its outer face walk. For every small enough `ε > 0`, the contour at dis
 
 * `SimpleGraph.PlaneDrawing.ContourProperties`: the properties above for one `ε`.
 * `SimpleGraph.PlaneDrawing.IsRegular.exists_contourProperties`: they hold for all small `ε`.
+
+## References
+
+* E. A. Dinitz, A. V. Karzanov, M. V. Lomonosov, *On the structure of the system of minimum edge
+  cuts of a graph*, in *Studies in Discrete Optimization* (A. A. Fridman, ed.), Nauka, Moscow, 1976,
+  290-306 (in Russian), Section 7: the contour of a regular drawing of a cactus, the curve that
+  bounds the drawing thickened and with the insides of its cycles filled, with one side for each
+  edge of a cycle and two for each other edge. The proofs here are the package's own.
 -/
 
 @[expose] public section

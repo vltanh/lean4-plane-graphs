@@ -20,6 +20,13 @@ public import PlaneGraphs.Drawing.Cycle
   vertices of `S` to one vertex `x` outside `S`, can be drawn again, those attached at `x` with `x`
   by a drawing of the subgraph they induce that lies in a region at `x` off the drawing, when the
   regions at distinct vertices are disjoint.
+
+## References
+
+* E. A. Dinitz, A. V. Karzanov, M. V. Lomonosov, *On the structure of the system of minimum edge
+  cuts of a graph*, in *Studies in Discrete Optimization* (A. A. Fridman, ed.), Nauka, Moscow, 1976,
+  290-306 (in Russian), Section 7: the regularization of a plane drawing, which makes it regular by
+  drawing parts of it again. The proofs here are the package's own.
 -/
 
 @[expose] public noncomputable section

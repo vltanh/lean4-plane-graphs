@@ -31,7 +31,7 @@ Notation and conventions:
   the complement of `J` is bounded, and the outside ([`Set.outside`](PlaneGraphs/Topology/Inside.lean#L45)) the set of those whose component
   is unbounded, as in HOL Light; [`SimpleGraph.PlaneDrawing.inside`](PlaneGraphs/Drawing/Cycle.lean#L133) `c` is that of the polygon of a
   cycle `c`, the union of the segments of its edges;
-- a drawing is regular ([`SimpleGraph.PlaneDrawing.IsRegular`](PlaneGraphs/Drawing/Cycle.lean#L180)) when no point of it lies inside a cycle;
+- a drawing is regular ([`SimpleGraph.PlaneDrawing.IsRegular`](PlaneGraphs/Drawing/Cycle.lean#L180)) when no point of it lies inside a cycle, as in Dinitz, Karzanov and Lomonosov (1976, Section 7);
 - a cactus ([`SimpleGraph.IsCactus`](PlaneGraphs/Cactus/Defs.lean#L33)) is a connected graph in which every edge lies on at most one
   cycle;
 - [`SimpleGraph.PlaneDrawing.nextCCW`](PlaneGraphs/Drawing/Local.lean#L144) `v u` is the neighbour of `v` after `u` counterclockwise, and the gap
@@ -69,8 +69,8 @@ result uses; the arguments are described in the module docstrings and under [Met
 | A connected graph is a cactus if and only if two cycles with distinct subgraphs share at most one vertex | [`SimpleGraph.isCactus_iff_subsingleton_inter`](PlaneGraphs/Cactus/Defs.lean#L107) | Harary, Uhlenbeck 1953 | [`Cactus/Defs`](PlaneGraphs/Cactus/Defs.lean) |
 | A connected induced subgraph of a cactus is a cactus | [`SimpleGraph.IsCactus.induce`](PlaneGraphs/Cactus/Induce.lean#L20) | | [`Cactus/Induce`](PlaneGraphs/Cactus/Induce.lean) |
 | A cactus has no subdivision of `K₅` and none of `K₃,₃` | [`SimpleGraph.IsCactus.isEmpty_subdivision_complete`](PlaneGraphs/Subdivision.lean#L364), [`SimpleGraph.IsCactus.isEmpty_subdivision_bipartite`](PlaneGraphs/Subdivision.lean#L372) | Kuratowski 1930 | [`Subdivision`](PlaneGraphs/Subdivision.lean) |
-| A finite cactus has a regular drawing with a given vertex at a given point `p` and every other point of the drawing in a given open wedge at `p`, of any opening angle less than `π` and any radius | [`SimpleGraph.IsCactus.exists_isRegular_image_subset_openWedge`](PlaneGraphs/Cactus/Wedge.lean#L182); without the wedge: [`SimpleGraph.IsCactus.exists_isRegular`](PlaneGraphs/Cactus/Wedge.lean#L203) | | [`Cactus/Wedge`](PlaneGraphs/Cactus/Wedge.lean) |
-| In a regular drawing, the two edges of a cycle at a vertex are consecutive counterclockwise, and the gap between them inside the cycle meets no point of the drawing | [`SimpleGraph.PlaneDrawing.IsRegular.exists_gap_subset_inside`](PlaneGraphs/Cactus/Defs.lean#L165) | | [`Cactus/Defs`](PlaneGraphs/Cactus/Defs.lean) |
+| A finite cactus has a regular drawing with a given vertex at a given point `p` and every other point of the drawing in a given open wedge at `p`, of any opening angle less than `π` and any radius | [`SimpleGraph.IsCactus.exists_isRegular_image_subset_openWedge`](PlaneGraphs/Cactus/Wedge.lean#L182); without the wedge: [`SimpleGraph.IsCactus.exists_isRegular`](PlaneGraphs/Cactus/Wedge.lean#L203) | Dinitz, Karzanov, Lomonosov 1976 | [`Cactus/Wedge`](PlaneGraphs/Cactus/Wedge.lean) |
+| In a regular drawing, the two edges of a cycle at a vertex are consecutive counterclockwise, and the gap between them inside the cycle meets no point of the drawing | [`SimpleGraph.PlaneDrawing.IsRegular.exists_gap_subset_inside`](PlaneGraphs/Cactus/Defs.lean#L165) | Dinitz, Karzanov, Lomonosov 1976 | [`Cactus/Defs`](PlaneGraphs/Cactus/Defs.lean) |
 
 ### The outer face walk
 
@@ -84,7 +84,11 @@ result uses; the arguments are described in the module docstrings and under [Met
 
 For a regular drawing of a finite cactus with at least two vertices and an outer face walk `T`,
 [`SimpleGraph.PlaneDrawing.IsRegular.exists_contourProperties`](PlaneGraphs/Cactus/Contour/Main.lean#L120) gives an `ε₀ > 0` such that for every `0 < ε < ε₀` the
-contour at distance `ε` has the properties [`SimpleGraph.PlaneDrawing.ContourProperties`](PlaneGraphs/Cactus/Contour/Main.lean#L45):
+contour at distance `ε` has the properties [`SimpleGraph.PlaneDrawing.ContourProperties`](PlaneGraphs/Cactus/Contour/Main.lean#L45). The
+contour of a regular drawing of a cactus, the curve that bounds the drawing thickened and with the
+insides of its cycles filled, with one side for each edge of a cycle and two for each other edge,
+is that of Dinitz, Karzanov and Lomonosov (1976, Section 7); its construction and the proofs are
+the library's own.
 
 | Property | Lean | Module |
 | --- | --- | --- |
@@ -126,6 +130,8 @@ The module docstrings describe each argument.
   the first edge of the path, and the parts are drawn in regions described by linear inequalities
   in the coordinates of a frame; a cycle through the root is drawn as a triangle with nothing
   inside it. The construction uses neither the Jordan curve theorem nor any result on plane graphs.
+  Cactus graphs are outerplanar, and their plane drawings are folklore; this construction is the
+  library's own proof.
 - **The outer face walk.** Near a vertex the drawing is a union of radii, and the neighbours are
   ordered by the counterclockwise angle of their directions. Regularity makes the two edges of a
   cycle at a vertex consecutive, with the gap between them inside the cycle, so the face permutation
@@ -151,8 +157,9 @@ No proof of the library rests on a result that is not proved in Lean.
 | Source | Reference | Used for |
 | --- | --- | --- |
 | K. Kuratowski, *Sur le problème des courbes gauches en topologie*, Fund. Math. 15 (1930), 271–283 | [doi:10.4064/fm-15-1-271-283](https://doi.org/10.4064/fm-15-1-271-283) | subdivisions of `K₅` and `K₃,₃` |
-| F. Harary, G. E. Uhlenbeck, *On the number of Husimi trees, I*, Proc. Natl. Acad. Sci. USA 39 (1953), 315–322 | [doi:10.1073/pnas.39.4.315](https://doi.org/10.1073/pnas.39.4.315) | cactus graphs |
+| F. Harary, G. E. Uhlenbeck, *On the number of Husimi trees, I*, Proc. Natl. Acad. Sci. USA 39 (1953), 315–322 | [doi:10.1073/pnas.39.4.315](https://doi.org/10.1073/pnas.39.4.315) | cactus graphs, under the name of Husimi trees |
 | J. Edmonds, *A combinatorial representation for polyhedral surfaces*, Notices Amer. Math. Soc. 7 (1960), 646 (abstract) | no stable link found | faces as orbits of the face permutation of a rotation system |
+| E. A. Dinitz, A. V. Karzanov, M. V. Lomonosov, *On the structure of the system of minimum edge cuts of a graph*, in *Studies in Discrete Optimization* (A. A. Fridman, ed.), Nauka, Moscow, 1976, 290–306 (in Russian) | [English translation by A. V. Karzanov](https://alexander-karzanov.net/ScannedOld/76_cactus_transl.pdf), of Sections 1–5; Section 7 is in the Russian original | the regularization of a plane drawing, regular drawings, and the contour of a regular drawing of a cactus (Section 7) |
 | B. Mohar, C. Thomassen, *Graphs on Surfaces*, Johns Hopkins University Press, 2001 | [Zbl 0979.05002](https://zbmath.org/?q=an:0979.05002) | rotation systems and face traversal |
 | J. Harrison, HOL Light, `Multivariate/paths.ml` | [`inside`, `outside`](https://github.com/jrh13/hol-light/blob/a2a2741e6cb8cb6e1c1cc1170e877b31132d3f89/Multivariate/paths.ml#L15173) | the definitions of the inside and the outside of a set |
 
