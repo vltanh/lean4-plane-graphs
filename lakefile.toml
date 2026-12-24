@@ -18,7 +18,8 @@ rev = "v4.37.0-rc1"
 
 [[require]]
 name = "ContinuumTheory"
-path = "../lean4-continuum-theory"
+git = "https://github.com/vltanh/lean4-continuum-theory"
+rev = "c3016646a5a7141e73d5a685b98130f06a20fd33"
 
 [[lean_lib]]
 name = "PlaneGraphs"

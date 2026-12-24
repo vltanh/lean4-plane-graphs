@@ -3,12 +3,15 @@
  "packagesDir": ".lake/packages",
  "packages": [
   {
-   "type": "path",
+   "url": "https://github.com/vltanh/lean4-continuum-theory",
+   "type": "git",
+   "subDir": null,
    "scope": "",
+   "rev": "c3016646a5a7141e73d5a685b98130f06a20fd33",
    "name": "ContinuumTheory",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "c3016646a5a7141e73d5a685b98130f06a20fd33",
    "inherited": false,
-   "dir": "../lean4-continuum-theory",
    "configFile": "lakefile.toml"
   },
   {
