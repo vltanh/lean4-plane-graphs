@@ -8,7 +8,7 @@ public import PlaneGraphs.Topology.Sector
 An open sector of a disk with a positive angle contains a wedge at its center: the wedge around the
 bisecting direction whose opening angle is the angle of the sector, at most `1`.
 
-* `Complex.exists_wedge_subset_sector`.
+* `Complex.exists_openWedge_subset_diskSector`.
 -/
 
 @[expose] public section
@@ -19,8 +19,9 @@ namespace Complex
 
 /-- An open sector of a disk with a positive angle contains, for every radius up to that of the
 disk, a wedge at its center around a fixed direction, of a fixed opening angle in `(0, π)`. -/
-theorem exists_wedge_subset_sector {p a b : ℂ} {r : ℝ} (ha : a ≠ 0) (hab : 0 < ccwAngle a b) :
-    ∃ d : ℂ, d ≠ 0 ∧ ∃ θ : ℝ, 0 < θ ∧ θ < π ∧ ∀ δ ≤ r, wedge p d θ δ ⊆ sector p r a b := by
+theorem exists_openWedge_subset_diskSector {p a b : ℂ} {r : ℝ} (ha : a ≠ 0)
+    (hab : 0 < ccwAngle a b) :
+    ∃ d : ℂ, d ≠ 0 ∧ ∃ θ : ℝ, 0 < θ ∧ θ < π ∧ ∀ δ ≤ r, openWedge p d θ δ ⊆ diskSector p r a b := by
   set φ := ccwAngle a b with hφ
   have hφ2 : φ < 2 * π := by
     have := toIcoMod_mem_Ico two_pi_pos 0 (arg (b / a))

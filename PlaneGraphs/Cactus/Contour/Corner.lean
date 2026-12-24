@@ -60,13 +60,13 @@ theorem udir_swap (v w : V) : D.udir w v = -D.udir v w := by
 
 theorem cornerCot_nonneg (γ : ℝ) : 0 ≤ cornerCot γ := le_max_left _ _
 
-theorem cos_half_nonneg {γ : ℝ} (h0 : 0 < γ) (h : γ ≤ π) : 0 ≤ Real.cos (γ / 2) :=
+private theorem cos_half_nonneg {γ : ℝ} (h0 : 0 < γ) (h : γ ≤ π) : 0 ≤ Real.cos (γ / 2) :=
   Real.cos_nonneg_of_mem_Icc ⟨by linarith, by linarith⟩
 
-theorem sin_half_pos {γ : ℝ} (h0 : 0 < γ) (h : γ < 2 * π) : 0 < Real.sin (γ / 2) :=
+private theorem sin_half_pos {γ : ℝ} (h0 : 0 < γ) (h : γ < 2 * π) : 0 < Real.sin (γ / 2) :=
   Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
 
-theorem sin_half_nonneg {γ : ℝ} (h0 : 0 ≤ γ) (h : γ ≤ 2 * π) : 0 ≤ Real.sin (γ / 2) :=
+private theorem sin_half_nonneg {γ : ℝ} (h0 : 0 ≤ γ) (h : γ ≤ 2 * π) : 0 ≤ Real.sin (γ / 2) :=
   Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith)
 
 theorem cornerCot_of_le {γ : ℝ} (h0 : 0 < γ) (h : γ ≤ π) :
@@ -317,7 +317,7 @@ theorem mem_gap (hu : G.Adj v u) {r s θ : ℝ} (hs : 0 < s) (hsr : s < r) (hθ 
     rw [D.gapAngle_eq hu] at hθγ
     split_ifs at hθγ with h0
     exacts [Or.inr h0, Or.inl hθγ]
-  have h := polar_mem_sector (p := D.pos v) ha hs hsr hθ (hθγ.trans_le (D.gapAngle_le v u)) hb
+  have h := polar_mem_diskSector (p := D.pos v) ha hs hsr hθ (hθγ.trans_le (D.gapAngle_le v u)) hb
   have hna : (‖D.dir v u‖ : ℂ) ≠ 0 := ofReal_ne_zero.2 (norm_ne_zero_iff.2 ha)
   rw [gap]
   convert h using 2
@@ -370,7 +370,7 @@ theorem disjoint_gap (hu : G.Adj v u) (hu' : G.Adj v u') (h : u ≠ u') (r : ℝ
     (D.ccwAngle_dir_pos hu (D.adj_nextCCW hu) (D.nextCCW_ne_self hu' (Ne.symm h)).symm).ne'
   have hαβ := (hαA.resolve_right hA0).trans_le hA
   have h1 := ccwAngle_sub ha ha' hw
-  rw [toIcoMod_sub_of_mem_Ico (ccwAngle_mem_Ico _ _) (ccwAngle_mem_Ico _ _),
+  rw [Real.toIcoMod_two_pi_sub_of_mem_Ico (ccwAngle_mem_Ico _ _) (ccwAngle_mem_Ico _ _),
     ite_eq_right (not_le.2 hαβ)] at h1
   have hA' := D.ccwAngle_nextCCW_le (w := u') hu h
   have hA0' : ccwAngle (D.dir v u') (D.dir v (D.nextCCW v u')) ≠ 0 :=

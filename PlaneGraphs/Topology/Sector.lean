@@ -9,18 +9,26 @@ public import Mathlib.Analysis.Convex.Segment
 * `Complex.ccwAngle a b`: the counterclockwise angle from the direction of `a` to the direction of
   `b`, in `[0, 2π)`; `Complex.ccwAngle_eq_iff` characterizes it by `arg b - arg a` modulo `2π`, and
   `Complex.eq_mul_exp_ccwAngle` writes `b` as a positive multiple of `a` turned by it.
-* `Complex.ray p a`: the closed ray from `p` in the direction of `a`.
-* `Complex.sector p r a b`: the open sector of the disk of radius `r` at `p` swept counterclockwise
-  from the direction of `a` to the direction of `b`.
-* `Complex.sector_eq_image`: a sector in polar coordinates.
-* `Complex.isOpen_sector`, `Complex.isConnected_sector`: a sector is open and connected.
-* `Complex.ball_diff_ray_union_ray`: two rays in different directions cut the disk into the two
-  sectors between them.
--/
+* `Complex.closedRay p a`: the closed ray from `p` in the direction of `a`.
+* `Complex.diskSector p r a b`: the open sector of the disk of radius `r` at `p` swept
+  counterclockwise from the direction of `a` to the direction of `b`.
+* `Complex.diskSector_eq_image`: a sector in polar coordinates.
+* `Complex.isOpen_diskSector`, `Complex.isConnected_diskSector`: a sector is open and connected.
+* `Complex.ball_diff_closedRay_union_closedRay`: two rays in different directions cut the disk into
+  the two sectors between them. -/
 
 @[expose] public noncomputable section
 
 open Set Metric Real
+
+/-- The difference `x - y` of two angles `x` and `y` in `[0, 2π)`, reduced to `[0, 2π)`. -/
+theorem Real.toIcoMod_two_pi_sub_of_mem_Ico {x y : ℝ} (hx : x ∈ Ico 0 (2 * π))
+    (hy : y ∈ Ico 0 (2 * π)) :
+    toIcoMod two_pi_pos 0 (x - y) = if y ≤ x then x - y else x - y + 2 * π := by
+  split_ifs with h
+  · exact (toIcoMod_eq_self two_pi_pos).2 ⟨by linarith, by linarith [hx.2, hy.1]⟩
+  · rw [← toIcoMod_add_right]
+    exact (toIcoMod_eq_self two_pi_pos).2 ⟨by linarith [hx.1, hy.2], by linarith⟩
 
 namespace Complex
 
@@ -28,15 +36,6 @@ namespace Complex
 def ccwAngle (a b : ℂ) : ℝ := toIcoMod two_pi_pos 0 (arg (b / a))
 
 variable {a b c p : ℂ} {r s θ : ℝ}
-
-/-- Two reals in `[0, 2π)` equal modulo `2π` are equal. -/
-theorem eq_of_mem_Ico_of_coe_eq {x y : ℝ} (hx : x ∈ Ico 0 (2 * π)) (hy : y ∈ Ico 0 (2 * π))
-    (h : (x : Real.Angle) = y) : x = y := by
-  obtain ⟨k, hk⟩ := Real.Angle.angle_eq_iff_two_pi_dvd_sub.1 h
-  have hx' := (toIcoMod_eq_self two_pi_pos (a := 0) (b := x)).2 (by rwa [zero_add])
-  have hy' := (toIcoMod_eq_self two_pi_pos (a := 0) (b := y)).2 (by rwa [zero_add])
-  rw [← hx', ← hy', toIcoMod_eq_toIcoMod]
-  exact ⟨-k, by rw [zsmul_eq_mul]; push_cast; linarith⟩
 
 theorem ccwAngle_mem_Ico (a b : ℂ) : ccwAngle a b ∈ Ico 0 (2 * π) := by
   have h := toIcoMod_mem_Ico two_pi_pos 0 (arg (b / a))
@@ -54,8 +53,11 @@ theorem coe_ccwAngle (ha : a ≠ 0) (hb : b ≠ 0) :
 modulo `2π`. -/
 theorem ccwAngle_eq_iff (ha : a ≠ 0) (hb : b ≠ 0) :
     ccwAngle a b = θ ↔ θ ∈ Ico 0 (2 * π) ∧ (θ : Real.Angle) = arg b - arg a := by
+  have : Fact (0 < 2 * π) := ⟨two_pi_pos⟩
   refine ⟨fun h => h ▸ ⟨ccwAngle_mem_Ico a b, coe_ccwAngle ha hb⟩, fun h =>
-    eq_of_mem_Ico_of_coe_eq (ccwAngle_mem_Ico a b) h.1 ((coe_ccwAngle ha hb).trans h.2.symm)⟩
+    (AddCircle.coe_eq_coe_iff_of_mem_Ico (p := 2 * π) (a := 0)
+      (by rw [zero_add]; exact ccwAngle_mem_Ico a b) (by rw [zero_add]; exact h.1)).1
+      ((coe_ccwAngle ha hb).trans h.2.symm)⟩
 
 /-- `exp (θ * I)` depends only on `θ` modulo `2π`. -/
 theorem exp_toIcoMod_mul_I (θ : ℝ) : exp (↑(toIcoMod two_pi_pos 0 θ) * I) = exp (↑θ * I) := by
@@ -129,23 +131,16 @@ theorem ccwAngle_swap (ha : a ≠ 0) (hb : b ≠ 0) (h : ccwAngle a b ≠ 0) :
   rw [Real.Angle.coe_sub, Real.Angle.coe_two_pi, coe_ccwAngle ha hb]
   abel
 
-/-- The angle `θ - α` reduced to `[0, 2π)`, for `θ` and `α` in `[0, 2π)`. -/
-theorem toIcoMod_sub_of_mem_Ico {x y : ℝ} (hx : x ∈ Ico 0 (2 * π)) (hy : y ∈ Ico 0 (2 * π)) :
-    toIcoMod two_pi_pos 0 (x - y) = if y ≤ x then x - y else x - y + 2 * π := by
-  split_ifs with h
-  · exact (toIcoMod_eq_self two_pi_pos).2 ⟨by linarith, by linarith [hx.2, hy.1]⟩
-  · rw [← toIcoMod_add_right]
-    exact (toIcoMod_eq_self two_pi_pos).2 ⟨by linarith [hx.1, hy.2], by linarith⟩
-
 /-- The closed ray from `p` in the direction of `a`. -/
-def ray (p a : ℂ) : Set ℂ := {z | ∃ t : ℝ, 0 ≤ t ∧ z = p + t * a}
+def closedRay (p a : ℂ) : Set ℂ := {z | ∃ t : ℝ, 0 ≤ t ∧ z = p + t * a}
 
-theorem center_mem_ray (p a : ℂ) : p ∈ ray p a := ⟨0, le_rfl, by rw [ofReal_zero, zero_mul,
-  add_zero]⟩
+theorem center_mem_closedRay (p a : ℂ) : p ∈ closedRay p a :=
+  ⟨0, le_rfl, by rw [ofReal_zero, zero_mul, add_zero]⟩
 
 /-- A point other than `p` lies on the ray from `p` in the direction of `a` exactly when its
 direction from `p` has counterclockwise angle `0` with `a`. -/
-theorem mem_ray_iff (ha : a ≠ 0) {z : ℂ} (hz : z ≠ p) : z ∈ ray p a ↔ ccwAngle a (z - p) = 0 := by
+theorem mem_closedRay_iff (ha : a ≠ 0) {z : ℂ} (hz : z ≠ p) :
+    z ∈ closedRay p a ↔ ccwAngle a (z - p) = 0 := by
   rw [ccwAngle_eq_zero_iff ha (sub_ne_zero.2 hz)]
   constructor
   · rintro ⟨t, ht, rfl⟩
@@ -156,7 +151,7 @@ theorem mem_ray_iff (ha : a ≠ 0) {z : ℂ} (hz : z ≠ p) : z ∈ ray p a ↔ 
     exact ⟨t, ht.le, by rw [← h]; ring⟩
 
 /-- A segment from `p` lies on the ray from `p` towards its other end. -/
-theorem segment_subset_ray (p q : ℂ) : segment ℝ p q ⊆ ray p (q - p) := by
+theorem segment_subset_closedRay (p q : ℂ) : segment ℝ p q ⊆ closedRay p (q - p) := by
   rw [segment_eq_image']
   rintro _ ⟨t, ht, rfl⟩
   exact ⟨t, ht.1, by simp only [real_smul]⟩
@@ -164,21 +159,22 @@ theorem segment_subset_ray (p q : ℂ) : segment ℝ p q ⊆ ray p (q - p) := by
 /-- The open sector of the disk of radius `r` at `p` swept counterclockwise from the direction of
 `a` to the direction of `b`. When `a` and `b` have the same direction, it is the punctured disk
 without the ray of `a`. -/
-def sector (p : ℂ) (r : ℝ) (a b : ℂ) : Set ℂ :=
+def diskSector (p : ℂ) (r : ℝ) (a b : ℂ) : Set ℂ :=
   {z | dist z p < r ∧ z ≠ p ∧ 0 < ccwAngle a (z - p) ∧
     (ccwAngle a (z - p) < ccwAngle a b ∨ ccwAngle a b = 0)}
 
-theorem sector_subset_ball : sector p r a b ⊆ ball p r := fun _ h => h.1
+theorem diskSector_subset_ball : diskSector p r a b ⊆ ball p r := fun _ h => h.1
 
-theorem center_notMem_sector : p ∉ sector p r a b := fun h => h.2.1 rfl
+theorem center_notMem_diskSector : p ∉ diskSector p r a b := fun h => h.2.1 rfl
 
-theorem sector_mono (h : r ≤ s) : sector p r a b ⊆ sector p s a b :=
+theorem diskSector_mono (h : r ≤ s) : diskSector p r a b ⊆ diskSector p s a b :=
   fun _ hz => ⟨hz.1.trans_le h, hz.2⟩
 
-theorem disjoint_ray_sector (ha : a ≠ 0) : Disjoint (ray p a) (sector p r a b) := by
+theorem disjoint_closedRay_diskSector (ha : a ≠ 0) :
+    Disjoint (closedRay p a) (diskSector p r a b) := by
   rw [disjoint_left]
   intro z hz hz'
-  exact hz'.2.2.1.ne' ((mem_ray_iff ha hz'.2.1).1 hz)
+  exact hz'.2.2.1.ne' ((mem_closedRay_iff ha hz'.2.1).1 hz)
 
 theorem norm_polar (ha : a ≠ 0) {ρ : ℝ} (hρ : 0 ≤ ρ) :
     ‖((ρ / ‖a‖ : ℝ) : ℂ) * a * exp (θ * I)‖ = ρ := by
@@ -187,9 +183,9 @@ theorem norm_polar (ha : a ≠ 0) {ρ : ℝ} (hρ : 0 ≤ ρ) :
 
 /-- A point of the sector of the disk of radius `r` at `p` from `a` to `b`, in polar
 coordinates. -/
-theorem polar_mem_sector (ha : a ≠ 0) {ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ < r) (hθ : 0 < θ)
+theorem polar_mem_diskSector (ha : a ≠ 0) {ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ < r) (hθ : 0 < θ)
     (hθ' : θ < 2 * π) (hθb : θ < ccwAngle a b ∨ ccwAngle a b = 0) :
-    p + ((ρ / ‖a‖ : ℝ) : ℂ) * a * exp (θ * I) ∈ sector p r a b := by
+    p + ((ρ / ‖a‖ : ℝ) : ℂ) * a * exp (θ * I) ∈ diskSector p r a b := by
   have hna : 0 < ‖a‖ := norm_pos_iff.2 ha
   have hρa : 0 < ρ / ‖a‖ := div_pos hρ hna
   have hang : ccwAngle a (p + ((ρ / ‖a‖ : ℝ) : ℂ) * a * exp (θ * I) - p) = θ := by
@@ -206,8 +202,8 @@ theorem polar_mem_sector (ha : a ≠ 0) {ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ < r
     exact hρ.ne' h'
 
 /-- The sector in polar coordinates: the image of a product of two open intervals. -/
-theorem sector_eq_image (ha : a ≠ 0) :
-    sector p r a b = (fun q : ℝ × ℝ => p + ((q.1 / ‖a‖ : ℝ) : ℂ) * a * exp (q.2 * I)) ''
+theorem diskSector_eq_image (ha : a ≠ 0) :
+    diskSector p r a b = (fun q : ℝ × ℝ => p + ((q.1 / ‖a‖ : ℝ) : ℂ) * a * exp (q.2 * I)) ''
       (Ioo 0 r ×ˢ Ioo 0 (if ccwAngle a b = 0 then 2 * π else ccwAngle a b)) := by
   ext z
   constructor
@@ -220,18 +216,19 @@ theorem sector_eq_image (ha : a ≠ 0) :
       rw [dist_eq, ← eq_mul_exp_ccwAngle ha, add_sub_cancel]
   · rintro ⟨⟨ρ, θ⟩, ⟨⟨hρ, hρr⟩, hθ, hθb⟩, rfl⟩
     split_ifs at hθb with h
-    · exact polar_mem_sector ha hρ hρr hθ hθb (Or.inr h)
-    · exact polar_mem_sector ha hρ hρr hθ (hθb.trans (ccwAngle_lt_two_pi a b)) (Or.inl hθb)
+    · exact polar_mem_diskSector ha hρ hρr hθ hθb (Or.inr h)
+    · exact polar_mem_diskSector ha hρ hρr hθ (hθb.trans (ccwAngle_lt_two_pi a b)) (Or.inl hθb)
 
-theorem isConnected_sector (ha : a ≠ 0) (hr : 0 < r) : IsConnected (sector p r a b) := by
-  rw [sector_eq_image ha]
+theorem isConnected_diskSector (ha : a ≠ 0) (hr : 0 < r) : IsConnected (diskSector p r a b) := by
+  rw [diskSector_eq_image ha]
   have hΘ : 0 < if ccwAngle a b = 0 then 2 * π else ccwAngle a b := by
     split_ifs with h
     · exact two_pi_pos
     · exact lt_of_le_of_ne (ccwAngle_nonneg a b) (Ne.symm h)
   exact ((isConnected_Ioo hr).prod (isConnected_Ioo hΘ)).image _ (by fun_prop)
 
-theorem center_mem_closure_sector (ha : a ≠ 0) (hr : 0 < r) : p ∈ closure (sector p r a b) := by
+theorem center_mem_closure_diskSector (ha : a ≠ 0) (hr : 0 < r) :
+    p ∈ closure (diskSector p r a b) := by
   rw [Metric.mem_closure_iff]
   intro ε hε
   have hρ : 0 < min (ε / 2) (r / 2) := lt_min (half_pos hε) (half_pos hr)
@@ -243,7 +240,7 @@ theorem center_mem_closure_sector (ha : a ≠ 0) (hr : 0 < r) : p ∈ closure (s
     · have h0 := lt_of_le_of_ne (ccwAngle_nonneg a b) (Ne.symm h)
       exact ⟨ccwAngle a b / 2, half_pos h0, by linarith [ccwAngle_lt_two_pi a b],
         Or.inl (half_lt_self h0)⟩
-  refine ⟨_, polar_mem_sector ha hρ hρr hθ hθ' hθb, ?_⟩
+  refine ⟨_, polar_mem_diskSector ha hρ hρr hθ hθ' hθb, ?_⟩
   rw [dist_comm, dist_eq, add_sub_cancel_left, norm_polar ha hρ.le]
   exact (min_le_left _ _).trans_lt (half_lt_self hε)
 
@@ -295,16 +292,16 @@ theorem neg_div_mem_slitPlane_iff (ha : a ≠ 0) {w : ℂ} :
     refine hpos.ne' ((ccwAngle_eq_zero_iff ha hw0).2 ⟨_, hre, ?_⟩)
     rw [← hx, div_mul_cancel₀ _ ha]
 
-theorem isOpen_sector (ha : a ≠ 0) : IsOpen (sector p r a b) := by
+theorem isOpen_diskSector (ha : a ≠ 0) : IsOpen (diskSector p r a b) := by
   set g : ℂ → ℂ := fun z => -((z - p) / a) with hg
   have hgc : Continuous g := by fun_prop
   have hO : IsOpen (g ⁻¹' slitPlane) := isOpen_slitPlane.preimage hgc
   have hcont : ContinuousOn (fun z => arg (g z) + π) (g ⁻¹' slitPlane) :=
     (continuousOn_arg.comp hgc.continuousOn (mapsTo_preimage _ _)).add continuousOn_const
-  have hsec : sector p r a b = ball p r ∩ (g ⁻¹' slitPlane ∩ (fun z => arg (g z) + π) ⁻¹'
+  have hsec : diskSector p r a b = ball p r ∩ (g ⁻¹' slitPlane ∩ (fun z => arg (g z) + π) ⁻¹'
       {x | x < ccwAngle a b ∨ ccwAngle a b = 0}) := by
     ext z
-    simp only [sector, mem_inter_iff, mem_preimage, mem_ball, mem_ofPred_eq]
+    simp only [diskSector, mem_inter_iff, mem_preimage, mem_ball, mem_ofPred_eq]
     constructor
     · rintro ⟨h1, h2, h3, h4⟩
       have hmem : g z ∈ slitPlane := (neg_div_mem_slitPlane_iff ha).2 ⟨sub_ne_zero.2 h2, h3⟩
@@ -321,15 +318,16 @@ theorem isOpen_sector (ha : a ≠ 0) : IsOpen (sector p r a b) := by
 
 /-- The counterclockwise angle from `b` of a point in the sector from `a` to `b` or from `b` to
 `a`, when `a` and `b` have different directions. -/
-private theorem ccwAngle_of_sector (ha : a ≠ 0) (hb : b ≠ 0) {w : ℂ} (hw : w ≠ 0) :
+private theorem ccwAngle_of_diskSector (ha : a ≠ 0) (hb : b ≠ 0) {w : ℂ} (hw : w ≠ 0) :
     ccwAngle b w = if ccwAngle a b ≤ ccwAngle a w then ccwAngle a w - ccwAngle a b
       else ccwAngle a w - ccwAngle a b + 2 * π := by
-  rw [ccwAngle_sub ha hb hw, toIcoMod_sub_of_mem_Ico (ccwAngle_mem_Ico _ _) (ccwAngle_mem_Ico _ _)]
+  rw [ccwAngle_sub ha hb hw,
+    Real.toIcoMod_two_pi_sub_of_mem_Ico (ccwAngle_mem_Ico _ _) (ccwAngle_mem_Ico _ _)]
 
 /-- Two rays from `p` in different directions cut the disk at `p` into the two sectors between
 them. -/
-theorem ball_diff_ray_union_ray (ha : a ≠ 0) (hb : b ≠ 0) (hab : ccwAngle a b ≠ 0) :
-    ball p r \ (ray p a ∪ ray p b) = sector p r a b ∪ sector p r b a := by
+theorem ball_diff_closedRay_union_closedRay (ha : a ≠ 0) (hb : b ≠ 0) (hab : ccwAngle a b ≠ 0) :
+    ball p r \ (closedRay p a ∪ closedRay p b) = diskSector p r a b ∪ diskSector p r b a := by
   have hα0 : 0 < ccwAngle a b := lt_of_le_of_ne (ccwAngle_nonneg a b) (Ne.symm hab)
   have hα := ccwAngle_lt_two_pi a b
   have hba := ccwAngle_swap ha hb hab
@@ -337,12 +335,12 @@ theorem ball_diff_ray_union_ray (ha : a ≠ 0) (hb : b ≠ 0) (hab : ccwAngle a 
   ext z
   by_cases hz : z = p
   · subst hz
-    exact iff_of_false (fun h => h.2 (Or.inl (center_mem_ray _ _)))
-      (fun h => h.elim center_notMem_sector center_notMem_sector)
+    exact iff_of_false (fun h => h.2 (Or.inl (center_mem_closedRay _ _)))
+      (fun h => h.elim center_notMem_diskSector center_notMem_diskSector)
   have hθ := ccwAngle_mem_Ico a (z - p)
-  have hb' := ccwAngle_of_sector ha hb (sub_ne_zero.2 hz)
-  rw [mem_sdiff, mem_union, mem_ray_iff ha hz, mem_ray_iff hb hz, mem_union]
-  simp only [sector, mem_ofPred_eq, hab, or_false, hba0, mem_ball]
+  have hb' := ccwAngle_of_diskSector ha hb (sub_ne_zero.2 hz)
+  rw [mem_sdiff, mem_union, mem_closedRay_iff ha hz, mem_closedRay_iff hb hz, mem_union]
+  simp only [diskSector, mem_ofPred_eq, hab, or_false, hba0, mem_ball]
   rw [hba, hb']
   split_ifs with h
   · constructor
@@ -364,11 +362,11 @@ theorem ball_diff_ray_union_ray (ha : a ≠ 0) (hb : b ≠ 0) (hab : ccwAngle a 
       · exfalso
         linarith [hθ.1]
 
-theorem disjoint_sector_sector (ha : a ≠ 0) (hb : b ≠ 0) (hab : ccwAngle a b ≠ 0) :
-    Disjoint (sector p r a b) (sector p r b a) := by
+theorem disjoint_diskSector_diskSector (ha : a ≠ 0) (hb : b ≠ 0) (hab : ccwAngle a b ≠ 0) :
+    Disjoint (diskSector p r a b) (diskSector p r b a) := by
   rw [disjoint_left]
   rintro z ⟨-, hz, h1, h2⟩ ⟨-, -, h3, h4⟩
-  have hb' := ccwAngle_of_sector ha hb (sub_ne_zero.2 hz)
+  have hb' := ccwAngle_of_diskSector ha hb (sub_ne_zero.2 hz)
   rw [ccwAngle_swap ha hb hab] at h4
   have h2' := h2.resolve_right hab
   have h4' := h4.resolve_right (by linarith [ccwAngle_lt_two_pi a b])

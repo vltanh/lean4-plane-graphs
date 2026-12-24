@@ -23,7 +23,7 @@ small disk into two open sectors, one inside the cycle and the other outside it.
 * `SimpleGraph.Walk.IsCycle.eq_or_eq_of_mem_edges`: a cycle has two edges at each of its vertices.
 * `SimpleGraph.PlaneDrawing.exists_ball_diff_polygon_eq`: near a vertex of a cycle, the complement
   of the polygon is the union of the two sectors between the edges of the cycle at the vertex.
-* `SimpleGraph.PlaneDrawing.exists_sector_subset_inside`: one of these sectors lies inside the
+* `SimpleGraph.PlaneDrawing.exists_diskSector_subset_inside`: one of these sectors lies inside the
   cycle, the other outside it.
 -/
 
@@ -43,22 +43,22 @@ theorem dir_ne_zero (h : v ≠ w) : D.dir v w ≠ 0 :=
 
 /-- The segment of an edge at `v` lies on the ray from the point of `v` in the direction of the
 edge. -/
-theorem seg_subset_ray (v w : V) : D.seg s(v, w) ⊆ ray (D.pos v) (D.dir v w) :=
-  segment_subset_ray _ _
+theorem seg_subset_closedRay (v w : V) : D.seg s(v, w) ⊆ closedRay (D.pos v) (D.dir v w) :=
+  segment_subset_closedRay _ _
 
 /-- A point of the segment of an edge at `v` other than the point of `v` lies in the direction of
 the edge. -/
 theorem exists_eq_mul_dir_of_mem_seg {z : ℂ} (hz : z ∈ D.seg s(v, w)) (hzv : z ≠ D.pos v) :
     ∃ t : ℝ, 0 < t ∧ z - D.pos v = t * D.dir v w := by
-  obtain ⟨t, ht, rfl⟩ := D.seg_subset_ray v w hz
+  obtain ⟨t, ht, rfl⟩ := D.seg_subset_closedRay v w hz
   refine ⟨t, lt_of_le_of_ne ht ?_, by ring⟩
   rintro rfl
   exact hzv (by rw [ofReal_zero, zero_mul, add_zero])
 
 /-- Near the point of `v`, the segment of an edge at `v` is its ray. -/
 theorem ball_inter_seg_eq {r : ℝ} (hr : r ≤ ‖D.dir v w‖) :
-    ball (D.pos v) r ∩ D.seg s(v, w) = ball (D.pos v) r ∩ ray (D.pos v) (D.dir v w) := by
-  refine Subset.antisymm (inter_subset_inter_right _ (D.seg_subset_ray v w)) ?_
+    ball (D.pos v) r ∩ D.seg s(v, w) = ball (D.pos v) r ∩ closedRay (D.pos v) (D.dir v w) := by
+  refine Subset.antisymm (inter_subset_inter_right _ (D.seg_subset_closedRay v w)) ?_
   rintro _ ⟨hz, t, ht, rfl⟩
   refine ⟨hz, ?_⟩
   rw [mem_ball, dist_eq, add_sub_cancel_left, norm_mul, norm_real, Real.norm_of_nonneg ht] at hz
@@ -221,8 +221,8 @@ theorem bijOn_nextCCW (v : V) : BijOn (D.nextCCW v) (G.neighborSet v) (G.neighbo
   -- Seen from `w₂`, the vertex `w₁` lies strictly between `w₂` and `x`.
   have hle₂ := D.ccwAngle_nextCCW_le (w := w₂) hw₁ hne
   rw [← h, ccwAngle_sub hd₁ hd₂ hdx, ccwAngle_sub hd₁ hd₂ hd₁, ccwAngle_self hd₁,
-    toIcoMod_sub_of_mem_Ico (ccwAngle_mem_Ico _ _) (ccwAngle_mem_Ico _ _),
-    toIcoMod_sub_of_mem_Ico ⟨le_rfl, Real.two_pi_pos⟩ (ccwAngle_mem_Ico _ _),
+    Real.toIcoMod_two_pi_sub_of_mem_Ico (ccwAngle_mem_Ico _ _) (ccwAngle_mem_Ico _ _),
+    Real.toIcoMod_two_pi_sub_of_mem_Ico ⟨le_rfl, Real.two_pi_pos⟩ (ccwAngle_mem_Ico _ _),
     ite_eq_right (not_le.2 hlt)] at hle₂
   have h0 : ¬ ccwAngle (D.dir v w₁) (D.dir v w₂) ≤ 0 :=
     not_le.2 (D.ccwAngle_dir_pos hw₁ hw₂ hne)
@@ -232,23 +232,23 @@ theorem bijOn_nextCCW (v : V) : BijOn (D.nextCCW v) (G.neighborSet v) (G.neighbo
 /-- The gap after the edge from `v` to `w`: the open sector of the disk of radius `r` at the point
 of `v` between the directions of `w` and of the next neighbour counterclockwise. When `w` is the
 only neighbour of `v`, it is the punctured disk without the segment of the edge. -/
-def gap (v w : V) (r : ℝ) : Set ℂ := sector (D.pos v) r (D.dir v w) (D.dir v (D.nextCCW v w))
+def gap (v w : V) (r : ℝ) : Set ℂ := diskSector (D.pos v) r (D.dir v w) (D.dir v (D.nextCCW v w))
 
 theorem isOpen_gap (hw : G.Adj v w) (r : ℝ) : IsOpen (D.gap v w r) :=
-  isOpen_sector (D.dir_ne_zero hw.ne)
+  isOpen_diskSector (D.dir_ne_zero hw.ne)
 
 theorem isConnected_gap (hw : G.Adj v w) {r : ℝ} (hr : 0 < r) : IsConnected (D.gap v w r) :=
-  isConnected_sector (D.dir_ne_zero hw.ne) hr
+  isConnected_diskSector (D.dir_ne_zero hw.ne) hr
 
 /-- A small gap at `v` meets no point of the drawing. -/
 theorem exists_disjoint_gap_image (v : V) :
     ∃ r > 0, ∀ w, G.Adj v w → Disjoint (D.gap v w r) D.image := by
   obtain ⟨r, hr, hball⟩ := D.exists_ball_inter_image_eq v
   refine ⟨r, hr, fun w hw => Set.disjoint_left.2 fun z hz hzi => ?_⟩
-  have hz' : z ∈ ball (D.pos v) r ∩ D.image := ⟨sector_subset_ball hz, hzi⟩
+  have hz' : z ∈ ball (D.pos v) r ∩ D.image := ⟨diskSector_subset_ball hz, hzi⟩
   rw [hball] at hz'
   rcases hz'.2 with hzv | hzs
-  · exact center_notMem_sector (hzv ▸ hz)
+  · exact center_notMem_diskSector (hzv ▸ hz)
   obtain ⟨y, hy, hzy⟩ := mem_iUnion₂.1 hzs
   obtain ⟨t, ht, hzt⟩ := D.exists_eq_mul_dir_of_mem_seg hzy hz.2.1
   obtain ⟨-, -, h1, h2⟩ := hz
@@ -324,7 +324,8 @@ polygon is the union of the two open sectors between the directions of `a` and `
 theorem exists_ball_diff_polygon_eq (hc : c.IsCycle) (ha : s(v, a) ∈ c.edges)
     (hb : s(v, b) ∈ c.edges) (hab : a ≠ b) :
     ∃ r > 0, ball (D.pos v) r \ D.polygon c =
-      sector (D.pos v) r (D.dir v a) (D.dir v b) ∪ sector (D.pos v) r (D.dir v b) (D.dir v a) := by
+      diskSector (D.pos v) r (D.dir v a) (D.dir v b) ∪
+        diskSector (D.pos v) r (D.dir v b) (D.dir v a) := by
   have hva : G.Adj v a := c.adj_of_mem_edges ha
   have hvb : G.Adj v b := c.adj_of_mem_edges hb
   obtain ⟨r₀, hr₀, hball⟩ := D.exists_ball_inter_polygon_eq hc ha hb hab
@@ -335,7 +336,7 @@ theorem exists_ball_diff_polygon_eq (hc : c.IsCycle) (ha : s(v, a) ∈ c.edges)
   have hra : r ≤ ‖D.dir v a‖ := (min_le_right _ _).trans (min_le_left _ _)
   have hrb : r ≤ ‖D.dir v b‖ := (min_le_right _ _).trans (min_le_right _ _)
   refine ⟨r, hr0, ?_⟩
-  rw [← ball_diff_ray_union_ray (D.dir_ne_zero hva.ne) (D.dir_ne_zero hvb.ne)
+  rw [← ball_diff_closedRay_union_closedRay (D.dir_ne_zero hva.ne) (D.dir_ne_zero hvb.ne)
     (D.ccwAngle_dir_pos hva hvb hab).ne']
   have hsub : ball (D.pos v) r ⊆ ball (D.pos v) r₀ := ball_subset_ball hrr₀
   ext z
@@ -370,20 +371,20 @@ theorem subset_inside_or_subset_outside {S : Set ℂ} (hS : IsConnected S)
 
 /-- Near a vertex `v` of a cycle, with neighbours `a` and `b` on the cycle, one of the two open
 sectors between the directions of `a` and `b` lies inside the cycle and the other outside it. -/
-theorem exists_sector_subset_inside (hc : c.IsCycle) (ha : s(v, a) ∈ c.edges)
+theorem exists_diskSector_subset_inside (hc : c.IsCycle) (ha : s(v, a) ∈ c.edges)
     (hb : s(v, b) ∈ c.edges) (hab : a ≠ b) :
     ∃ r > 0,
-      (sector (D.pos v) r (D.dir v a) (D.dir v b) ⊆ D.inside c ∧
-        sector (D.pos v) r (D.dir v b) (D.dir v a) ⊆ D.outside c) ∨
-      (sector (D.pos v) r (D.dir v a) (D.dir v b) ⊆ D.outside c ∧
-        sector (D.pos v) r (D.dir v b) (D.dir v a) ⊆ D.inside c) := by
+      (diskSector (D.pos v) r (D.dir v a) (D.dir v b) ⊆ D.inside c ∧
+        diskSector (D.pos v) r (D.dir v b) (D.dir v a) ⊆ D.outside c) ∨
+      (diskSector (D.pos v) r (D.dir v a) (D.dir v b) ⊆ D.outside c ∧
+        diskSector (D.pos v) r (D.dir v b) (D.dir v a) ⊆ D.inside c) := by
   have hva : G.Adj v a := c.adj_of_mem_edges ha
   have hvb : G.Adj v b := c.adj_of_mem_edges hb
   obtain ⟨r, hr, hdiff⟩ := D.exists_ball_diff_polygon_eq hc ha hb hab
   refine ⟨r, hr, ?_⟩
-  have hS : ∀ {d d' : ℂ}, d ≠ 0 → sector (D.pos v) r d d' ⊆ ball (D.pos v) r \ D.polygon c →
-      sector (D.pos v) r d d' ⊆ D.inside c ∨ sector (D.pos v) r d d' ⊆ D.outside c :=
-    fun hd hsub => D.subset_inside_or_subset_outside (isConnected_sector hd hr)
+  have hS : ∀ {d d' : ℂ}, d ≠ 0 → diskSector (D.pos v) r d d' ⊆ ball (D.pos v) r \ D.polygon c →
+      diskSector (D.pos v) r d d' ⊆ D.inside c ∨ diskSector (D.pos v) r d d' ⊆ D.outside c :=
+    fun hd hsub => D.subset_inside_or_subset_outside (isConnected_diskSector hd hr)
       (Set.disjoint_left.2 fun _ hz => (hsub hz).2)
   have h₁ := hS (D.dir_ne_zero hva.ne) (hdiff ▸ subset_union_left)
   have h₂ := hS (D.dir_ne_zero hvb.ne) (hdiff ▸ subset_union_right)

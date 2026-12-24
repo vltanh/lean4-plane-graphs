@@ -371,7 +371,8 @@ theorem IsContourScale.crossCut_bridge [Nontrivial V] (hG : G.IsCactus)
     have h' := congrArg im (mul_left_cancel₀ (D.udir_ne_zero (T.ne k).symm) (add_left_cancel h))
     simp only [mul_im, ofReal_re, I_im, mul_one, ofReal_im, I_re, mul_zero, add_zero] at h'
     linarith
-  refine ⟨isArc_segment hne, ?_, ?_, ?_, ?_, ε, hε, fun z hz => hs.mem_segment_mid_iff k hz⟩
+  refine ⟨PlaneGraphs.isArc_segment hne, ?_, ?_, ?_, ?_, ε, hε,
+    fun z hz => hs.mem_segment_mid_iff k hz⟩
   · refine Subset.antisymm (fun z ⟨hzs, hzc⟩ => ?_) ?_
     · rw [hseg] at hzs
       obtain ⟨σ, ⟨h1, h2⟩, rfl⟩ := hzs

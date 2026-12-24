@@ -10,7 +10,6 @@ from the points of the other vertices, the gaps of radius `r` meet no point of t
 two points of the segments of distinct edges closer than `δ` both lie within `r / 4` of the point of
 a common end. The contour at distance `ε` is built for `ε` small compared with `r` and `δ`.
 
-* `exists_pos_forall_of_finite`: a lower bound for finitely many radii.
 * `SimpleGraph.PlaneDrawing.IsSeparation`, `SimpleGraph.PlaneDrawing.exists_isSeparation`.
 * `SimpleGraph.PlaneDrawing.IsContourScale`: the conditions on `ε`.
 -/
@@ -22,7 +21,7 @@ open scoped Real
 
 /-- A property of radii that holds for every smaller positive radius, and for some positive radius
 at each index of a finite family, holds for one positive radius at every index. -/
-theorem exists_pos_forall_of_finite {ι : Type*} [Finite ι] {P : ι → ℝ → Prop}
+private theorem exists_pos_forall_of_finite {ι : Type*} [Finite ι] {P : ι → ℝ → Prop}
     (hP : ∀ i ⦃r s : ℝ⦄, 0 < s → s ≤ r → P i r → P i s) (h : ∀ i, ∃ r > 0, P i r) :
     ∃ r > 0, ∀ i, P i r := by
   choose f hf0 hf using h
@@ -117,7 +116,7 @@ theorem exists_isSeparation : ∃ r δ, D.IsSeparation r δ := by
       · exact ⟨1, one_pos, fun he hw => absurd ⟨he, hw⟩ hp⟩
   obtain ⟨r₃, hr₃, h₃⟩ := exists_pos_forall_of_finite (ι := V)
     (P := fun v r => ∀ u, G.Adj v u → Disjoint (D.gap v u r) D.image)
-    (fun _ _ _ _ hsr h u hu => (h u hu).mono_left (sector_mono hsr)) fun v =>
+    (fun _ _ _ _ hsr h u hu => (h u hu).mono_left (diskSector_mono hsr)) fun v =>
       D.exists_disjoint_gap_image v
   set r := min r₁ (min r₂ r₃) with hr
   have hr0 : 0 < r := lt_min hr₁ (lt_min hr₂ hr₃)
@@ -132,7 +131,7 @@ theorem exists_isSeparation : ∃ r δ, D.IsSeparation r δ := by
   · exact lt_of_le_of_lt (by linarith [min_le_left r₁ (min r₂ r₃)]) (h₁ (v, w) hvw)
   · exact le_trans (le_trans (min_le_right _ _) (min_le_left _ _)) (h₂ (e, w) he hw x hx)
   · exact (h₃ v u hu).mono_left
-      (sector_mono (le_trans (min_le_right _ _) (min_le_right _ _)))
+      (diskSector_mono (le_trans (min_le_right _ _) (min_le_right _ _)))
 
 /-- The conditions on `ε` for the contour at distance `ε`, given separation constants `r` and `δ`:
 the corners lie within `r / 4` of their vertices, and `4 ε < δ`. -/

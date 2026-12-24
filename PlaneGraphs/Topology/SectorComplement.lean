@@ -15,12 +15,12 @@ closure of a sector contains the points of its first boundary ray inside the dis
 * `Set.inside_subset_of_compl`: a set and its inside lie in every set that contains it and whose
   complement is connected and unbounded.
 * `Complex.isPreconnected_compl_ball`: the complement of a disk is connected.
-* `Complex.isPreconnected_compl_insert_sector`, `Complex.not_isBounded_compl_insert_sector`: the
-  complement of a sector with its center is connected and unbounded.
-* `Complex.inside_subset_insert_sector`: the inside of a set contained in a sector with its center
-  lies in the sector with its center.
-* `Complex.add_mul_mem_closure_sector`: the points of the first boundary ray of a sector inside the
-  disk are in the closure of the sector.
+* `Complex.isPreconnected_compl_insert_diskSector`, `Complex.not_isBounded_compl_insert_diskSector`:
+  the complement of a sector with its center is connected and unbounded.
+* `Complex.inside_subset_insert_diskSector`: the inside of a set contained in a sector with its
+  center lies in the sector with its center.
+* `Complex.add_mul_mem_closure_diskSector`: the points of the first boundary ray of a sector inside
+  the disk are in the closure of the sector.
 -/
 
 @[expose] public section
@@ -76,10 +76,10 @@ theorem not_isBounded_compl_ball (p : ℂ) (r : ℝ) : ¬ Bornology.IsBounded (b
   NormedSpace.unbounded_univ ℝ ℂ (by simpa using (isBounded_ball (x := p) (r := r)).union h)
 
 /-- The complement of an open sector of a disk, together with its center, is connected. -/
-theorem isPreconnected_compl_insert_sector (hr : 0 < r) :
-    IsPreconnected (insert p (sector p r a b))ᶜ := by
-  have hE : (ball p r)ᶜ ⊆ (insert p (sector p r a b))ᶜ :=
-    compl_subset_compl.2 (insert_subset (mem_ball_self hr) sector_subset_ball)
+theorem isPreconnected_compl_insert_diskSector (hr : 0 < r) :
+    IsPreconnected (insert p (diskSector p r a b))ᶜ := by
+  have hE : (ball p r)ᶜ ⊆ (insert p (diskSector p r a b))ᶜ :=
+    compl_subset_compl.2 (insert_subset (mem_ball_self hr) diskSector_subset_ball)
   refine isPreconnected_of_forall (p + r) fun y hy => ?_
   have hp : p + r ∈ (ball p r)ᶜ := by
     simp [dist_eq_norm, abs_of_pos hr]
@@ -88,7 +88,7 @@ theorem isPreconnected_compl_insert_sector (hr : 0 < r) :
     have hyp' : y - p ≠ 0 := sub_ne_zero.2 hyp
     have hnorm : 0 < ‖y - p‖ := norm_pos_iff.2 hyp'
     let L : Set ℂ := (fun t : ℝ => p + t * (y - p)) '' Ici 1
-    have hL : L ⊆ (insert p (sector p r a b))ᶜ := by
+    have hL : L ⊆ (insert p (diskSector p r a b))ᶜ := by
       rintro _ ⟨t, ht, rfl⟩
       have ht0 : (0 : ℝ) < t := zero_lt_one.trans_le ht
       simp only [mem_compl_iff, mem_insert_iff, not_or]
@@ -109,23 +109,24 @@ theorem isPreconnected_compl_insert_sector (hr : 0 < r) :
   · exact ⟨(ball p r)ᶜ, hE, hp, hyb, isPreconnected_compl_ball p r⟩
 
 /-- The complement of an open sector of a disk, together with its center, is unbounded. -/
-theorem not_isBounded_compl_insert_sector (hr : 0 < r) :
-    ¬ Bornology.IsBounded (insert p (sector p r a b))ᶜ := fun h =>
+theorem not_isBounded_compl_insert_diskSector (hr : 0 < r) :
+    ¬ Bornology.IsBounded (insert p (diskSector p r a b))ᶜ := fun h =>
   not_isBounded_compl_ball p r
-    (h.subset (compl_subset_compl.2 (insert_subset (mem_ball_self hr) sector_subset_ball)))
+    (h.subset (compl_subset_compl.2 (insert_subset (mem_ball_self hr) diskSector_subset_ball)))
 
 /-- The inside of a set contained in an open sector of a disk together with its center lies in the
 sector with its center. -/
-theorem inside_subset_insert_sector {J : Set ℂ} (hr : 0 < r) (hJ : J ⊆ insert p (sector p r a b)) :
-    J.inside ⊆ insert p (sector p r a b) :=
-  Set.inside_subset_of_compl hJ (isPreconnected_compl_insert_sector hr)
-    (not_isBounded_compl_insert_sector hr)
+theorem inside_subset_insert_diskSector {J : Set ℂ} (hr : 0 < r)
+    (hJ : J ⊆ insert p (diskSector p r a b)) :
+    J.inside ⊆ insert p (diskSector p r a b) :=
+  Set.inside_subset_of_compl hJ (isPreconnected_compl_insert_diskSector hr)
+    (not_isBounded_compl_insert_diskSector hr)
 
 /-- The points of the first boundary ray of a sector, at distance less than the radius from the
 center, are in the closure of the sector: they are limits of the points obtained by a small
 counterclockwise rotation about the center. -/
-theorem add_mul_mem_closure_sector (ha : a ≠ 0) {s : ℝ} (hs : 0 < s) (hsr : ‖(s : ℂ) * a‖ < r) :
-    p + s * a ∈ closure (sector p r a b) := by
+theorem add_mul_mem_closure_diskSector (ha : a ≠ 0) {s : ℝ} (hs : 0 < s) (hsr : ‖(s : ℂ) * a‖ < r) :
+    p + s * a ∈ closure (diskSector p r a b) := by
   have hcont : Tendsto (fun ε : ℝ => p + s * a * exp (ε * I)) (𝓝[>] 0) (𝓝 (p + s * a)) := by
     have hc : Continuous fun ε : ℝ => p + s * a * exp (ε * I) := by fun_prop
     simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds

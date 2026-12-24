@@ -31,7 +31,7 @@ open scoped Real
 /-- A connected set that contains `c` and a point at distance at least `ρ` from `c`, and whose
 points within `ρ` of `c` lie on the ray `c + f (−σ i)`, `σ ≥ 0`, for a unit `f`, contains that ray
 up to the distance `ρ`. -/
-theorem IsPreconnected.ray_subset {L : Set ℂ} (hL : IsPreconnected L) {c d f : ℂ} {ρ : ℝ}
+private theorem IsPreconnected.ray_subset {L : Set ℂ} (hL : IsPreconnected L) {c d f : ℂ} {ρ : ℝ}
     (hc : c ∈ L) (hd : d ∈ L) (hcd : ρ ≤ dist c d) (hf : ‖f‖ = 1)
     (hsub : ∀ y ∈ L, dist c y < ρ → ∃ σ : ℝ, 0 ≤ σ ∧ y = c + f * ((-σ : ℝ) * I)) {σ : ℝ}
     (hσ0 : 0 ≤ σ) (hσ : σ < ρ) : c + f * ((-σ : ℝ) * I) ∈ L := by
@@ -49,7 +49,7 @@ theorem IsPreconnected.ray_subset {L : Set ℂ} (hL : IsPreconnected L) {c d f :
 /-- Near a point `m`, a set made of the segment from `m` to `m + e ε i`, a connected set `L₀`
 through `m` that near `m` runs along the ray `m + e (−σ i)`, `σ ≥ 0`, and reaches the distance `ρ`,
 and a set `X` at distance at least `ρ`, is the line through `m` in the direction `e i`. -/
-theorem mem_union_iff_of_near {m e : ℂ} (he : ‖e‖ = 1) {ε ρ : ℝ} (hρ : 0 < ρ) (hρε : ρ ≤ ε)
+private theorem mem_union_iff_of_near {m e : ℂ} (he : ‖e‖ = 1) {ε ρ : ℝ} (hρ : 0 < ρ) (hρε : ρ ≤ ε)
     {L₀ X : Set ℂ} (hL₀ : IsPreconnected L₀) {d : ℂ} (hm : m ∈ L₀) (hd : d ∈ L₀)
     (hdist : ρ ≤ dist m d)
     (hsub : ∀ y ∈ L₀, dist m y < ρ → ∃ σ : ℝ, 0 ≤ σ ∧ y = m + e * ((-σ : ℝ) * I))
@@ -538,12 +538,12 @@ theorem IsContourScale.crossCut_cycle [Nontrivial V] (hG : G.IsCactus) (hD : D.I
     rw [← h, dist_self, abs_of_pos hε] at this
     linarith
   have hA2 : IsArc (Nj ∪ L₀) (mj + ej * ((ε : ℝ) * I)) mk := by
-    refine (isArc_segment hpjne).union hL₀ (Subset.antisymm (fun y hy => ?_) ?_)
+    refine (PlaneGraphs.isArc_segment hpjne).union hL₀ (Subset.antisymm (fun y hy => ?_) ?_)
     · exact hNjR y hy.1 (hL₀R hy.2)
     · rintro y rfl
       exact ⟨right_mem_segment ℝ _ _, hL₀.left_mem⟩
   have hA3 : IsArc (Nj ∪ L₀ ∪ Nk) (mj + ej * ((ε : ℝ) * I)) (mk + ek * ((ε : ℝ) * I)) := by
-    refine hA2.union (isArc_segment hpkne) (Subset.antisymm (fun y hy => ?_) ?_)
+    refine hA2.union (PlaneGraphs.isArc_segment hpkne) (Subset.antisymm (fun y hy => ?_) ?_)
     · rcases hy.1 with hy1 | hy1
       · exact absurd hy.2 (Set.disjoint_left.1 hNjNk hy1)
       · exact hNkR y hy.2 (hL₀R hy1)

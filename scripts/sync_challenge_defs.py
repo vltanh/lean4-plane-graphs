@@ -30,7 +30,7 @@ from pathlib import Path
 SRC = 'PlaneGraphs'
 CHALLENGES = {
     'palomar/CactusDrawings/Challenge.lean': [
-        ('Topology/Sector', ['ccwAngle', 'sector']),
+        ('Topology/Sector', ['ccwAngle', 'diskSector']),
         ('Drawing/Defs', ['PlaneDrawing']),
         ('Drawing/Basic', ['seg', 'image', 'polygon']),
         ('Topology/Inside', ['inside', 'outside']),

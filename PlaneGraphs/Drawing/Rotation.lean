@@ -12,9 +12,9 @@ direction of `b`, and near `b` it is the gap at `b` after the edge to `v`. A seg
 edge, close to it on its right, joins the two gaps without meeting the drawing, so the two gaps lie
 inside a closed set of the drawing together.
 
-* `Complex.sector_subset_sector`: a sector lies in a wider sector with the same first side.
-* `SimpleGraph.PlaneDrawing.gap_subset_sector`: the gap after an edge lies in the sector from it to
-  any other edge.
+* `Complex.diskSector_subset_diskSector`: a sector lies in a wider sector with the same first side.
+* `SimpleGraph.PlaneDrawing.gap_subset_diskSector`: the gap after an edge lies in the sector from it
+  to any other edge.
 * `SimpleGraph.PlaneDrawing.exists_iterate_nextCCW_eq`: the rotation at a vertex is a single cycle.
 * `SimpleGraph.PlaneDrawing.exists_segment_gap_gap`: a segment off the drawing joins the gaps on
   the right side of an edge at its two ends.
@@ -29,17 +29,17 @@ open Set Metric Complex Real
 namespace Complex
 
 /-- A sector lies in a wider sector with the same first side. -/
-theorem sector_subset_sector {p a b b' : ℂ} {r : ℝ} (h₀ : 0 < ccwAngle a b)
-    (h : ccwAngle a b ≤ ccwAngle a b') : sector p r a b ⊆ sector p r a b' := by
+theorem diskSector_subset_diskSector {p a b b' : ℂ} {r : ℝ} (h₀ : 0 < ccwAngle a b)
+    (h : ccwAngle a b ≤ ccwAngle a b') : diskSector p r a b ⊆ diskSector p r a b' := by
   rintro z ⟨h₁, h₂, h₃, h₄ | h₄⟩
   · exact ⟨h₁, h₂, h₃, Or.inl (h₄.trans_le h)⟩
   · exact absurd h₄ h₀.ne'
 
-theorem toIcoMod_two_pi_eq_self {t : ℝ} (h₀ : 0 ≤ t) (h : t < 2 * π) :
+private theorem toIcoMod_two_pi_eq_self {t : ℝ} (h₀ : 0 ≤ t) (h : t < 2 * π) :
     toIcoMod two_pi_pos 0 t = t :=
   (toIcoMod_eq_self two_pi_pos).2 ⟨h₀, by rwa [zero_add]⟩
 
-theorem toIcoMod_two_pi_eq_sub {t : ℝ} (h₀ : 2 * π ≤ t) (h : t < 4 * π) :
+private theorem toIcoMod_two_pi_eq_sub {t : ℝ} (h₀ : 2 * π ≤ t) (h : t < 4 * π) :
     toIcoMod two_pi_pos 0 t = t - 2 * π := by
   rw [← toIcoMod_sub two_pi_pos 0 t, toIcoMod_two_pi_eq_self (by linarith) (by linarith)]
 
@@ -61,9 +61,9 @@ theorem iterate_nextCCW_adj (hw : G.Adj v w) (n : ℕ) : G.Adj v ((D.nextCCW v)^
 
 /-- The gap after the edge to `w` lies in the sector from the direction of `w` to that of any other
 neighbour. -/
-theorem gap_subset_sector (hw : G.Adj v w) (hx : G.Adj v x) (hxw : x ≠ w) (r : ℝ) :
-    D.gap v w r ⊆ sector (D.pos v) r (D.dir v w) (D.dir v x) :=
-  sector_subset_sector
+theorem gap_subset_diskSector (hw : G.Adj v w) (hx : G.Adj v x) (hxw : x ≠ w) (r : ℝ) :
+    D.gap v w r ⊆ diskSector (D.pos v) r (D.dir v w) (D.dir v x) :=
+  diskSector_subset_diskSector
     (D.ccwAngle_dir_pos hw (D.adj_nextCCW hw) (D.nextCCW_ne_self hx hxw).symm)
     (D.ccwAngle_nextCCW_le hx hxw)
 
@@ -264,7 +264,7 @@ theorem exists_segment_gap_gap (ha : G.Adj v a) (hb : D.nextCCW v a = b) {ρ : �
     exact mul_ne_zero (ofReal_ne_zero.2 ht.ne') (mul_ne_zero (neg_ne_zero.2 hd) hne₂)
   refine ⟨z₁, ?_, z₂, ?_, ?_⟩
   · -- `z₁` lies in the gap at `v` after `a`
-    change z₁ ∈ sector (D.pos v) ρ (D.dir v a) (D.dir v (D.nextCCW v a))
+    change z₁ ∈ diskSector (D.pos v) ρ (D.dir v a) (D.dir v (D.nextCCW v a))
     rw [hb, ← hd_def]
     have hangle : ccwAngle d (z₁ - p) = 2 * π - φ := by
       rw [hz₁p, ccwAngle_mul_ofReal_right ht, ccwAngle_mul_self_left hd, hconj,
@@ -286,7 +286,7 @@ theorem exists_segment_gap_gap (ha : G.Adj v a) (hb : D.nextCCW v a = b) {ρ : �
           toIcoMod_two_pi_eq_sub (by linarith) (by linarith)]
         exact ⟨by linarith, Or.inl (by linarith)⟩
   · -- `z₂` lies in the gap at `b` after `v`
-    change z₂ ∈ sector (D.pos b) ρ (D.dir b v) (D.dir b x)
+    change z₂ ∈ diskSector (D.pos b) ρ (D.dir b v) (D.dir b x)
     have hangle : ccwAngle (-d) (z₂ - q) = φ := by
       rw [hz₂q, ccwAngle_mul_ofReal_right ht, ccwAngle_mul_self_left (neg_ne_zero.2 hd),
         toIcoMod_two_pi_eq_self hφ₀.le (by linarith [pi_pos])]
@@ -355,20 +355,20 @@ theorem gap_subset_inside_iff {J : Set ℂ} (hJ : J ⊆ D.image) (ha : G.Adj v a
   · rintro ⟨r₀, hr₀, h₀⟩
     obtain ⟨r₁, hr₁, h₁⟩ := D.exists_disjoint_gap_image b
     obtain ⟨z₁, hz₁, z₂, hz₂, hseg⟩ := D.exists_segment_gap_gap ha hb (lt_min hr₀ hr₁)
-    have hz₁' : z₁ ∈ J.inside := h₀ (sector_mono (min_le_left _ _) hz₁)
+    have hz₁' : z₁ ∈ J.inside := h₀ (diskSector_mono (min_le_left _ _) hz₁)
     have hz₂' : z₂ ∈ J.inside := (convex_segment z₁ z₂).isPreconnected.subset_inside
       (hseg.mono_right hJ) (left_mem_segment ℝ z₁ z₂) hz₁' (right_mem_segment ℝ z₁ z₂)
     refine ⟨min r₀ r₁, lt_min hr₀ hr₁, ?_⟩
     exact (D.isConnected_gap hvb.symm (lt_min hr₀ hr₁)).isPreconnected.subset_inside
-      (((h₁ v hvb.symm).mono_left (sector_mono (min_le_right _ _))).mono_right hJ) hz₂ hz₂'
+      (((h₁ v hvb.symm).mono_left (diskSector_mono (min_le_right _ _))).mono_right hJ) hz₂ hz₂'
   · rintro ⟨r₀, hr₀, h₀⟩
     obtain ⟨r₁, hr₁, h₁⟩ := D.exists_disjoint_gap_image v
     obtain ⟨z₁, hz₁, z₂, hz₂, hseg⟩ := D.exists_segment_gap_gap ha hb (lt_min hr₀ hr₁)
-    have hz₂' : z₂ ∈ J.inside := h₀ (sector_mono (min_le_left _ _) hz₂)
+    have hz₂' : z₂ ∈ J.inside := h₀ (diskSector_mono (min_le_left _ _) hz₂)
     have hz₁' : z₁ ∈ J.inside := (convex_segment z₁ z₂).isPreconnected.subset_inside
       (hseg.mono_right hJ) (right_mem_segment ℝ z₁ z₂) hz₂' (left_mem_segment ℝ z₁ z₂)
     refine ⟨min r₀ r₁, lt_min hr₀ hr₁, ?_⟩
     exact (D.isConnected_gap ha (lt_min hr₀ hr₁)).isPreconnected.subset_inside
-      (((h₁ a ha).mono_left (sector_mono (min_le_right _ _))).mono_right hJ) hz₁ hz₁'
+      (((h₁ a ha).mono_left (diskSector_mono (min_le_right _ _))).mono_right hJ) hz₁ hz₁'
 
 end SimpleGraph.PlaneDrawing

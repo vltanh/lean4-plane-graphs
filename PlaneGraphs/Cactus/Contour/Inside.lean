@@ -39,7 +39,7 @@ open scoped Real
 
 /-- An angle in `(0, 2π)` of a direction in the closed left half-plane, not straight up, lies in
 `(π/2, 3π/2]`. -/
-theorem angle_mem_of_left {α : ℝ} (h0 : 0 < α) (h2 : α < 2 * π)
+private theorem angle_mem_of_left {α : ℝ} (h0 : 0 < α) (h2 : α < 2 * π)
     (h : Real.cos α < 0 ∨ (Real.cos α = 0 ∧ Real.sin α < 0)) : π / 2 < α ∧ α ≤ 3 * π / 2 := by
   constructor
   · by_contra hα
@@ -55,7 +55,7 @@ theorem angle_mem_of_left {α : ℝ} (h0 : 0 < α) (h2 : α < 2 * π)
     rcases h with h | ⟨h, -⟩ <;> linarith
 
 /-- A horizontal ray is unbounded. -/
-theorem not_isBounded_ray (p : ℂ) (a : ℝ) :
+private theorem not_isBounded_ray (p : ℂ) (a : ℝ) :
     ¬ Bornology.IsBounded ((fun t : ℝ => p + t) '' Ici a) := by
   intro hb
   obtain ⟨C, hC⟩ := hb.exists_norm_le
@@ -159,7 +159,7 @@ theorem exists_extreme_dart [Nontrivial V] (hG : G.IsCactus) (T : D.OuterTour) :
       exact hnot1 _ hnext this
     have hlt := lt_of_le_of_ne hle hne
     have h1 := ccwAngle_sub ha hb one_ne_zero
-    rw [toIcoMod_sub_of_mem_Ico (ccwAngle_mem_Ico _ _) (ccwAngle_mem_Ico _ _),
+    rw [Real.toIcoMod_two_pi_sub_of_mem_Ico (ccwAngle_mem_Ico _ _) (ccwAngle_mem_Ico _ _),
       ite_eq_left hlt.le] at h1
     have h2 := hmin ⟨_, hnext⟩
     simp only at h2

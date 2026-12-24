@@ -39,6 +39,7 @@ that part (`Set.notMem_inside_of_ray`).
 @[expose] public noncomputable section
 
 open Set Metric Complex
+open scoped PlaneGraphs
 
 namespace SimpleGraph
 
@@ -51,7 +52,7 @@ point in the cone and in `U`. -/
 def ConeDrawable (s : Set V) (r : V) : Prop :=
   ∀ (p e₁ e₂ : ℂ) (U : Set ℂ), 0 < cross e₁ e₂ → IsOpen U → p ∈ U →
     ∃ f : V → ℂ, G.IsPlaneOn f s ∧ G.IsRegularOn f s ∧ f r = p ∧
-      G.imageOn f s ⊆ insert p (U ∩ cone p e₁ e₂)
+      G.imageOn f s ⊆ insert p (U ∩ openCone p e₁ e₂)
 
 variable (G) in
 /-- The edges inside `s` have, for every segment `[a, b]` and every open neighbourhood `U` of it, a
@@ -64,7 +65,7 @@ def SegmentDrawable (s : Set V) (x y : V) : Prop :=
       ∀ q : G.Walk x y, q.IsPath → (∀ w ∈ q.support, w ∈ s) → q.polygonOf f = segment ℝ a b
 
 /-- A positive real number that scales two vectors into a ball. -/
-theorem exists_pos_norm_ofReal_mul_lt {ε : ℝ} (hε : 0 < ε) (w₁ w₂ : ℂ) :
+private theorem exists_pos_norm_ofReal_mul_lt {ε : ℝ} (hε : 0 < ε) (w₁ w₂ : ℂ) :
     ∃ l : ℝ, 0 < l ∧ ‖(l : ℂ) * w₁‖ < ε ∧ ‖(l : ℂ) * w₂‖ < ε := by
   have hpos : 0 < ‖w₁‖ + ‖w₂‖ + 1 := by positivity
   refine ⟨ε / (‖w₁‖ + ‖w₂‖ + 1), div_pos hε hpos, ?_, ?_⟩ <;>
@@ -76,7 +77,7 @@ theorem exists_pos_norm_ofReal_mul_lt {ε : ℝ} (hε : 0 < ε) (w₁ w₂ : ℂ
 theorem ConeDrawable.of_cross_eq_one {s : Set V} {r : V}
     (h : ∀ (p e₁ e₂ : ℂ) (U : Set ℂ), cross e₁ e₂ = 1 → IsOpen U → p ∈ U →
       ∃ f : V → ℂ, G.IsPlaneOn f s ∧ G.IsRegularOn f s ∧ f r = p ∧
-        G.imageOn f s ⊆ insert p (U ∩ cone p e₁ e₂)) :
+        G.imageOn f s ⊆ insert p (U ∩ openCone p e₁ e₂)) :
     G.ConeDrawable s r := by
   intro p e₁ e₂ U hk hU hp
   have hk' : cross e₁ ((((cross e₁ e₂)⁻¹ : ℝ) : ℂ) * e₂) = 1 := by
@@ -123,12 +124,12 @@ theorem coneDrawable_union_of_bridge {A B : Set V} {r x : V} (hAB : Disjoint A B
     push_cast; ring
   have hsegU : segment ℝ p q ⊆ U :=
     ((convex_ball p ε).segment_subset (mem_ball_self hε) hqball).trans hεU
-  have hqc : q ∈ cone p (e₁ + e₂) e₂ := by
+  have hqc : q ∈ openCone p (e₁ + e₂) e₂ := by
     rw [hq]; simp_coords; rw [hk]; constructor <;> linarith
   obtain ⟨fA, hA₁, hA₂, hA₃, hA₄⟩ := hA p e₁ (e₁ + e₂) U
     (by rw [cross_add_right, cross_self, hk]; norm_num) hU hp
-  obtain ⟨fB, hB₁, hB₂, hB₃, hB₄⟩ := hB q (e₁ + e₂) e₂ (U ∩ cone p (e₁ + e₂) e₂)
-    (by rw [cross_add_left, cross_self, hk]; norm_num) (hU.inter isOpen_cone)
+  obtain ⟨fB, hB₁, hB₂, hB₃, hB₄⟩ := hB q (e₁ + e₂) e₂ (U ∩ openCone p (e₁ + e₂) e₂)
+    (by rw [cross_add_left, cross_self, hk]; norm_num) (hU.inter isOpen_openCone)
     ⟨hsegU (right_mem_segment ℝ p q), hqc⟩
   set f : V → ℂ := A.piecewise fA fB
   have hfA : EqOn f fA A := piecewise_eqOn A fA fB
@@ -232,16 +233,17 @@ theorem coneDrawable_union_of_bridge {A B : Set V} {r x : V} (hAB : Disjoint A B
     rcases mem_imageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
     · rcases hA₄ h with h | ⟨h1, h2⟩
       · exact Or.inl h
-      · exact Or.inr ⟨h1, cone_subset_cone_add_right h2⟩
+      · exact Or.inr ⟨h1, openCone_subset_openCone_add_right h2⟩
     · rcases hB₄ h with h | ⟨⟨h1, h2⟩, -⟩
       · rw [h]
-        exact Or.inr ⟨hsegU (right_mem_segment ℝ p q), cone_add_subset_cone hqc⟩
-      · exact Or.inr ⟨h1, cone_add_subset_cone h2⟩
+        exact Or.inr ⟨hsegU (right_mem_segment ℝ p q), openCone_add_subset_openCone hqc⟩
+      · exact Or.inr ⟨h1, openCone_add_subset_openCone h2⟩
     · obtain ⟨rfl, rfl⟩ := hcross hu hv huv
       rw [hfr, hfx] at hzs
       by_cases hzp : z = p
       · exact Or.inl hzp
-      · exact Or.inr ⟨hsegU hzs, cone_add_subset_cone (mem_cone_of_mem_segment hqc hzs hzp)⟩
+      · exact Or.inr ⟨hsegU hzs,
+          openCone_add_subset_openCone (mem_openCone_of_mem_segment hqc hzs hzp)⟩
 
 /-! ### The split at a cycle through the root -/
 
@@ -277,11 +279,11 @@ theorem coneDrawable_union_of_cycle {A B : Set V} {r x y : V} (hAB : Disjoint A 
   have hpYU : segment ℝ p Y ⊆ U :=
     ((convex_ball p ε).segment_subset (mem_ball_self hε) hYball).trans hεU
   have hXYU : segment ℝ X Y ⊆ U := ((convex_ball p ε).segment_subset hXball hYball).trans hεU
-  have hXc : X ∈ cone p (e₁ + e₂) e₂ := by
+  have hXc : X ∈ openCone p (e₁ + e₂) e₂ := by
     rw [hX]; simp_coords; rw [hk]; constructor <;> linarith
-  have hYc : Y ∈ cone p (e₁ + e₂) e₂ := by
+  have hYc : Y ∈ openCone p (e₁ + e₂) e₂ := by
     rw [hY]; simp_coords; rw [hk]; constructor <;> linarith
-  have hXYc : segment ℝ X Y ⊆ cone p (e₁ + e₂) e₂ := convex_cone.segment_subset hXc hYc
+  have hXYc : segment ℝ X Y ⊆ openCone p (e₁ + e₂) e₂ := convex_openCone.segment_subset hXc hYc
   have hXneY : X ≠ Y := by
     rw [hX, hY, Ne, ofCoords_eq_ofCoords_iff hk0]
     intro h
@@ -290,8 +292,8 @@ theorem coneDrawable_union_of_cycle {A B : Set V} {r x y : V} (hAB : Disjoint A 
     (by rw [cross_add_right, cross_self, hk]; norm_num)
     (hU.inter (isOpen_lt (continuous_cross_sub e₁ p) continuous_const))
     ⟨hp, show cross e₁ (p - p) < 3 * l by rw [sub_self, cross_zero_right]; linarith⟩
-  obtain ⟨fB, hB₁, hB₂, hB₃, hB₄, hB₅, hB₆⟩ := hB X Y (U ∩ cone p (e₁ + e₂) e₂) hXneY
-    (hU.inter isOpen_cone) (subset_inter hXYU hXYc)
+  obtain ⟨fB, hB₁, hB₂, hB₃, hB₄, hB₅, hB₆⟩ := hB X Y (U ∩ openCone p (e₁ + e₂) e₂) hXneY
+    (hU.inter isOpen_openCone) (subset_inter hXYU hXYc)
   set f : V → ℂ := A.piecewise fA fB
   have hfA : EqOn f fA A := piecewise_eqOn A fA fB
   have hfB : EqOn f fB B := fun z hz => piecewise_eq_of_notMem A fA fB (disjoint_right.1 hAB hz)
@@ -482,18 +484,20 @@ theorem coneDrawable_union_of_cycle {A B : Set V} {r x y : V} (hAB : Disjoint A 
     rcases mem_imageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
     · rcases hA₄ h with h | ⟨⟨h1, -⟩, h2⟩
       · exact Or.inl h
-      · exact Or.inr ⟨h1, cone_subset_cone_add_right h2⟩
+      · exact Or.inr ⟨h1, openCone_subset_openCone_add_right h2⟩
     · rcases hB₅ h with h | ⟨⟨h1, h2⟩, -⟩
-      · exact Or.inr ⟨hXYU h, cone_add_subset_cone (hXYc h)⟩
-      · exact Or.inr ⟨h1, cone_add_subset_cone h2⟩
+      · exact Or.inr ⟨hXYU h, openCone_add_subset_openCone (hXYc h)⟩
+      · exact Or.inr ⟨h1, openCone_add_subset_openCone h2⟩
     · obtain ⟨rfl, hv'⟩ := hcross hu hv huv
       by_cases hzp : z = p
       · exact Or.inl hzp
       rcases hv' with rfl | rfl
       · rw [hfr, hfx] at hzs
-        exact Or.inr ⟨hpXU hzs, cone_add_subset_cone (mem_cone_of_mem_segment hXc hzs hzp)⟩
+        exact Or.inr ⟨hpXU hzs,
+          openCone_add_subset_openCone (mem_openCone_of_mem_segment hXc hzs hzp)⟩
       · rw [hfr, hfy] at hzs
-        exact Or.inr ⟨hpYU hzs, cone_add_subset_cone (mem_cone_of_mem_segment hYc hzs hzp)⟩
+        exact Or.inr ⟨hpYU hzs,
+          openCone_add_subset_openCone (mem_openCone_of_mem_segment hYc hzs hzp)⟩
 
 /-! ### The split along a path of bridges -/
 

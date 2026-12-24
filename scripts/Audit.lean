@@ -65,7 +65,7 @@ meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.so
 /-- The main theorems of the library, and the theorems of the Challenges in `palomar/`, as proved in
 the Solutions. -/
 meta def mainResults : List Name :=
-  [``SimpleGraph.IsCactus.exists_isRegular_image_subset_wedge,
+  [``SimpleGraph.IsCactus.exists_isRegular_image_subset_openWedge,
    ``SimpleGraph.IsCactus.exists_isRegular,
    ``SimpleGraph.PlaneDrawing.IsRegular.nonempty_outerTour,
    ``SimpleGraph.PlaneDrawing.IsRegular.sameCycle_of_isOuterDart,

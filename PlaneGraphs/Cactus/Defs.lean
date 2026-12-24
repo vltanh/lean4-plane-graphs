@@ -126,9 +126,9 @@ open Metric Complex in
 /-- In a regular drawing, if the sector from the direction of the neighbour `a` of `v` to that of
 the neighbour `b` lies inside a cycle, then `b` is the next neighbour after `a`: a neighbour in
 between would put points of its edge inside the cycle. -/
-theorem IsRegular.nextCCW_eq_of_sector_subset_inside (hD : D.IsRegular) (hc : c.IsCycle)
+theorem IsRegular.nextCCW_eq_of_diskSector_subset_inside (hD : D.IsRegular) (hc : c.IsCycle)
     (hva : G.Adj v a) (hvb : G.Adj v b) (hab : a ≠ b) {r : ℝ} (hr : 0 < r)
-    (hsub : sector (D.pos v) r (D.dir v a) (D.dir v b) ⊆ D.inside c) : D.nextCCW v a = b := by
+    (hsub : diskSector (D.pos v) r (D.dir v a) (D.dir v b) ⊆ D.inside c) : D.nextCCW v a = b := by
   refine (D.nextCCW_eq_iff hva hvb (Ne.symm hab)).2 fun y hy hya => ?_
   by_contra hlt
   rw [not_le] at hlt
@@ -146,7 +146,7 @@ theorem IsRegular.nextCCW_eq_of_sector_subset_inside (hD : D.IsRegular) (hc : c.
     rw [seg_mk, segment_eq_image']
     exact ⟨t, ⟨ht0.le, ht1⟩, by simp only [real_smul, dir, hz]⟩
   have hzv : z - D.pos v = t * D.dir v y := by rw [hz, add_sub_cancel_left]
-  have hzs : z ∈ sector (D.pos v) r (D.dir v a) (D.dir v b) := by
+  have hzs : z ∈ diskSector (D.pos v) r (D.dir v a) (D.dir v b) := by
     refine ⟨?_, ?_, ?_, Or.inl ?_⟩
     · rw [dist_eq, hzv, norm_mul, norm_real, Real.norm_of_nonneg ht0.le]
       exact htr
@@ -169,19 +169,19 @@ theorem IsRegular.exists_gap_subset_inside (hD : D.IsRegular) (hc : c.IsCycle)
       (D.nextCCW v b = a ∧ D.gap v b r ⊆ D.inside c ∧ Disjoint (D.gap v b r) D.image) := by
   have hva : G.Adj v a := c.adj_of_mem_edges ha
   have hvb : G.Adj v b := c.adj_of_mem_edges hb
-  obtain ⟨r₁, hr₁, hsec⟩ := D.exists_sector_subset_inside hc ha hb hab
+  obtain ⟨r₁, hr₁, hsec⟩ := D.exists_diskSector_subset_inside hc ha hb hab
   obtain ⟨r₂, hr₂, hgap⟩ := D.exists_disjoint_gap_image v
   refine ⟨min r₁ r₂, lt_min hr₁ hr₂, ?_⟩
-  have hmono : ∀ d d' : ℂ, Complex.sector (D.pos v) (min r₁ r₂) d d' ⊆
-      Complex.sector (D.pos v) r₁ d d' := fun _ _ => Complex.sector_mono (min_le_left _ _)
+  have hmono : ∀ d d' : ℂ, Complex.diskSector (D.pos v) (min r₁ r₂) d d' ⊆
+      Complex.diskSector (D.pos v) r₁ d d' := fun _ _ => Complex.diskSector_mono (min_le_left _ _)
   have hgap' : ∀ w, G.Adj v w → Disjoint (D.gap v w (min r₁ r₂)) D.image := fun w hw =>
-    (hgap w hw).mono_left (Complex.sector_mono (min_le_right _ _))
+    (hgap w hw).mono_left (Complex.diskSector_mono (min_le_right _ _))
   rcases hsec with ⟨h₁, -⟩ | ⟨-, h₂⟩
-  · have hn := hD.nextCCW_eq_of_sector_subset_inside hc hva hvb hab hr₁ h₁
+  · have hn := hD.nextCCW_eq_of_diskSector_subset_inside hc hva hvb hab hr₁ h₁
     refine Or.inl ⟨hn, ?_, hgap' a hva⟩
     rw [gap, hn]
     exact (hmono _ _).trans h₁
-  · have hn := hD.nextCCW_eq_of_sector_subset_inside hc hvb hva (Ne.symm hab) hr₁ h₂
+  · have hn := hD.nextCCW_eq_of_diskSector_subset_inside hc hvb hva (Ne.symm hab) hr₁ h₂
     refine Or.inr ⟨hn, ?_, hgap' b hvb⟩
     rw [gap, hn]
     exact (hmono _ _).trans h₂

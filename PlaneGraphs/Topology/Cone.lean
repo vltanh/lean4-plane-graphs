@@ -3,6 +3,7 @@ module
 public import PlaneGraphs.Topology.Inside
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.InnerProductSpace.TwoDim
 
 /-! # Cross products, open cones, coordinates and rays in the plane
 
@@ -11,16 +12,18 @@ points to the left of the first. Open cones, the position of a point on a segmen
 coordinates of a point in a frame are described by cross products, and statements about them
 reduce to linear inequalities in the coordinates.
 
-* `Complex.cross u v`: the cross product `u.re * v.im - u.im * v.re`, and its linear rules.
+* `Complex.cross u v`: the cross product `u.re * v.im - u.im * v.re`, and its linear rules;
+  `Complex.cross_eq_areaForm`: it is the area form of the plane `ℂ` with its standard orientation.
 * `Complex.eq_add_of_cross_ne_zero`: the coordinates of a vector in a basis, by Cramer's rule.
 * `Complex.segment_union_segment`: a segment is the union of the two segments cut by one of its
   points.
-* `Complex.cone p a b`: the points `z` with `z - p` to the left of `a` and to the right of `b`; for
-  `0 < cross a b` it is the open sector of the directions from `a` counterclockwise to `b`.
-  `Complex.isOpen_cone`, `Complex.convex_cone`.
+* `Complex.openCone p a b`: the points `z` with `z - p` to the left of `a` and to the right of `b`;
+  for `0 < cross a b` it is the open sector of the directions from `a` counterclockwise to `b`.
+  `Complex.isOpen_openCone`, `Complex.convex_openCone`.
 * `Complex.ofCoords p e₁ e₂ α β`: the point `p + α e₁ + β e₂`; `Complex.exists_eq_ofCoords`: every
   point has coordinates in a frame with independent basis vectors; the cross products of
-  differences of such points, and the tactic `simp_coords` that rewrites them.
+  differences of such points, and the tactic `simp_coords` (scoped in `PlaneGraphs`) that rewrites
+  them.
 * `Set.notMem_inside_of_ray`: a point from which a ray avoids a set is not inside the set.
 -/
 
@@ -31,16 +34,23 @@ open Set Metric
 namespace Complex
 
 /-- The cross product of two complex numbers seen as vectors of the plane: the signed area of the
-parallelogram that they span. -/
+parallelogram that they span. It is Mathlib's area form `Complex.orientation.areaForm`
+(`Complex.cross_eq_areaForm`), written out in coordinates. -/
 def cross (u v : ℂ) : ℝ := u.re * v.im - u.im * v.re
 
 variable {p q a b u v w z : ℂ} {s t : ℝ}
+
+attribute [local instance] Complex.finrank_real_complex_fact in
+/-- The cross product is the area form of `ℂ` with its standard orientation. -/
+theorem cross_eq_areaForm (u v : ℂ) : cross u v = Complex.orientation.areaForm u v := by
+  rw [Complex.areaForm, mul_im, conj_re, conj_im, cross]
+  ring
 
 @[simp]
 theorem cross_self (u : ℂ) : cross u u = 0 := by
   simp only [cross]; ring
 
-theorem cross_comm (u v : ℂ) : cross v u = -cross u v := by
+theorem cross_swap (u v : ℂ) : cross u v = -cross v u := by
   simp only [cross]; ring
 
 @[simp]
@@ -103,7 +113,7 @@ theorem eq_add_of_cross_ne_zero (h : cross v w ≠ 0) (z : ℂ) :
 
 /-! ### Segments -/
 
-theorem mem_segment_iff_exists :
+private theorem mem_segment_iff_exists :
     z ∈ segment ℝ p q ↔ ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ z = p + t * (q - p) := by
   rw [segment_eq_image']
   constructor
@@ -149,23 +159,23 @@ theorem segment_union_segment (h : u ∈ segment ℝ p q) :
 /-- The open cone at `p` of the points `z` with `z - p` to the left of `a` and to the right of `b`.
 For `0 < cross a b` it is the open sector of the directions from that of `a` counterclockwise to
 that of `b`, of opening angle less than `π`. -/
-def cone (p a b : ℂ) : Set ℂ := {z | 0 < cross a (z - p) ∧ 0 < cross (z - p) b}
+def openCone (p a b : ℂ) : Set ℂ := {z | 0 < cross a (z - p) ∧ 0 < cross (z - p) b}
 
-theorem mem_cone : z ∈ cone p a b ↔ 0 < cross a (z - p) ∧ 0 < cross (z - p) b := Iff.rfl
+theorem mem_openCone : z ∈ openCone p a b ↔ 0 < cross a (z - p) ∧ 0 < cross (z - p) b := Iff.rfl
 
-theorem isOpen_cone : IsOpen (cone p a b) :=
+theorem isOpen_openCone : IsOpen (openCone p a b) :=
   (isOpen_lt continuous_const (continuous_cross_sub a p)).inter
     (isOpen_lt continuous_const (continuous_sub_cross b p))
 
 /-- The cone is convex. -/
-theorem convex_cone : Convex ℝ (cone p a b) := by
+theorem convex_openCone : Convex ℝ (openCone p a b) := by
   intro z hz z' hz' s t hs ht hst
   have e : s • z + t • z' - p = (s : ℂ) * (z - p) + (t : ℂ) * (z' - p) := by
     have ht' : (t : ℂ) = 1 - s := by rw [show t = 1 - s by linarith]; push_cast; ring
     rw [real_smul, real_smul, ht']
     ring
-  rw [mem_cone, e, cross_add_right, cross_add_left, cross_ofReal_mul_right, cross_ofReal_mul_right,
-    cross_ofReal_mul_left, cross_ofReal_mul_left]
+  rw [mem_openCone, e, cross_add_right, cross_add_left, cross_ofReal_mul_right,
+    cross_ofReal_mul_right, cross_ofReal_mul_left, cross_ofReal_mul_left]
   obtain ⟨h₁, h₂⟩ := hz
   obtain ⟨h₁', h₂'⟩ := hz'
   rcases hs.eq_or_lt with rfl | hs'
@@ -176,25 +186,26 @@ theorem convex_cone : Convex ℝ (cone p a b) := by
 
 /-- The points of a segment from the apex to a point of the cone, other than the apex, lie in the
 cone. -/
-theorem mem_cone_of_mem_segment (hq : q ∈ cone p a b) (hz : z ∈ segment ℝ p q) (hzp : z ≠ p) :
-    z ∈ cone p a b := by
+theorem mem_openCone_of_mem_segment (hq : q ∈ openCone p a b) (hz : z ∈ segment ℝ p q)
+    (hzp : z ≠ p) :
+    z ∈ openCone p a b := by
   obtain ⟨t, ht₀, -, rfl⟩ := mem_segment_iff_exists.1 hz
   have ht : 0 < t := by
     rcases ht₀.eq_or_lt with rfl | ht
     · simp at hzp
     · exact ht
   obtain ⟨h₁, h₂⟩ := hq
-  rw [mem_cone, add_sub_cancel_left, cross_ofReal_mul_right, cross_ofReal_mul_left]
+  rw [mem_openCone, add_sub_cancel_left, cross_ofReal_mul_right, cross_ofReal_mul_left]
   constructor <;> positivity
 
-theorem cone_subset_cone_add_right : cone p a (a + b) ⊆ cone p a b := by
+theorem openCone_subset_openCone_add_right : openCone p a (a + b) ⊆ openCone p a b := by
   rintro z ⟨h₁, h₂⟩
-  rw [cross_add_right, cross_comm a] at h₂
+  rw [cross_add_right, cross_swap _ a] at h₂
   exact ⟨h₁, by linarith⟩
 
-theorem cone_add_subset_cone : cone p (a + b) b ⊆ cone p a b := by
+theorem openCone_add_subset_openCone : openCone p (a + b) b ⊆ openCone p a b := by
   rintro z ⟨h₁, h₂⟩
-  rw [cross_add_left, cross_comm (z - p) b] at h₁
+  rw [cross_add_left, cross_swap b (z - p)] at h₁
   exact ⟨by linarith, h₂⟩
 
 /-! ### Coordinates in a frame -/
@@ -225,7 +236,7 @@ theorem ofCoords_add_mul (t a b : ℝ) :
 theorem cross_comb_comb (a b c d : ℝ) :
     cross (↑a * e₁ + ↑b * e₂) (↑c * e₁ + ↑d * e₂) = (a * d - b * c) * cross e₁ e₂ := by
   simp only [cross_add_left, cross_add_right, cross_ofReal_mul_left, cross_ofReal_mul_right,
-    cross_self, cross_comm e₁ e₂]
+    cross_self, cross_swap e₂ e₁]
   ring
 
 theorem cross_left_comb (c d : ℝ) : cross e₁ (↑c * e₁ + ↑d * e₂) = d * cross e₁ e₂ := by
@@ -237,21 +248,21 @@ theorem cross_comb_right (c d : ℝ) : cross (↑c * e₁ + ↑d * e₂) e₂ = 
   ring
 
 theorem cross_right_comb (c d : ℝ) : cross e₂ (↑c * e₁ + ↑d * e₂) = -c * cross e₁ e₂ := by
-  simp only [cross_add_right, cross_ofReal_mul_right, cross_self, cross_comm e₁ e₂]
+  simp only [cross_add_right, cross_ofReal_mul_right, cross_self, cross_swap e₂ e₁]
   ring
 
 theorem cross_comb_left (c d : ℝ) : cross (↑c * e₁ + ↑d * e₂) e₁ = -d * cross e₁ e₂ := by
-  simp only [cross_add_left, cross_ofReal_mul_left, cross_self, cross_comm e₁ e₂]
+  simp only [cross_add_left, cross_ofReal_mul_left, cross_self, cross_swap e₂ e₁]
   ring
 
 theorem cross_add_comb (c d : ℝ) : cross (e₁ + e₂) (↑c * e₁ + ↑d * e₂) = (d - c) * cross e₁ e₂ := by
   simp only [cross_add_left, cross_add_right, cross_ofReal_mul_right, cross_self,
-    cross_comm e₁ e₂]
+    cross_swap e₂ e₁]
   ring
 
 theorem cross_comb_add (c d : ℝ) : cross (↑c * e₁ + ↑d * e₂) (e₁ + e₂) = (c - d) * cross e₁ e₂ := by
   simp only [cross_add_left, cross_add_right, cross_ofReal_mul_left, cross_self,
-    cross_comm e₁ e₂]
+    cross_swap e₂ e₁]
   ring
 
 /-- Every point has coordinates in a frame whose basis vectors are independent. -/
@@ -305,14 +316,18 @@ theorem ofCoords_mem_segment_self {t : ℝ} (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) 
 
 end Complex
 
+namespace PlaneGraphs
+
 /-- Rewrites the membership of points given by coordinates in cones, and the cross products of
 their differences, into expressions in the coordinates. -/
-macro "simp_coords" loc:(Lean.Parser.Tactic.location)? : tactic =>
-  `(tactic| simp only [Complex.mem_cone, Complex.ofCoords_sub_ofCoords, Complex.ofCoords_sub_self,
-    Complex.self_sub_ofCoords, Complex.cross_comb_comb, Complex.cross_left_comb,
-    Complex.cross_comb_right, Complex.cross_right_comb, Complex.cross_comb_left,
-    Complex.cross_add_comb, Complex.cross_comb_add, Complex.cross_ofReal_mul_left,
-    Complex.cross_ofReal_mul_right] $[$loc]?)
+scoped macro "simp_coords" loc:(Lean.Parser.Tactic.location)? : tactic =>
+  `(tactic| simp only [Complex.mem_openCone, Complex.ofCoords_sub_ofCoords,
+    Complex.ofCoords_sub_self, Complex.self_sub_ofCoords, Complex.cross_comb_comb,
+    Complex.cross_left_comb, Complex.cross_comb_right, Complex.cross_right_comb,
+    Complex.cross_comb_left, Complex.cross_add_comb, Complex.cross_comb_add,
+    Complex.cross_ofReal_mul_left, Complex.cross_ofReal_mul_right] $[$loc]?)
+
+end PlaneGraphs
 
 namespace Set
 

@@ -17,6 +17,8 @@ compared with the separation constants of the drawing:
 * a piece is an arc from the corner point at the tail of its dart to that of the next dart, and
   it meets the next piece only in this corner point.
 
+* `Complex.segment_add_mul`: a segment on a line as the image of an interval;
+  `PlaneGraphs.isArc_segment`: a segment between distinct points is an arc.
 * `SimpleGraph.PlaneDrawing.offsetStart`, `SimpleGraph.PlaneDrawing.contourPiece`.
 * `SimpleGraph.PlaneDrawing.offsetSeg_eq_head`, `offsetSeg_eq_tail`: the offset segment in the
   frames of its head and of its tail.
@@ -32,7 +34,7 @@ open Set Metric Complex
 open scoped Real
 
 /-- A segment on a line, as the image of an interval. -/
-theorem segment_add_mul (p d : ℂ) (a b : ℝ) :
+theorem Complex.segment_add_mul (p d : ℂ) (a b : ℝ) :
     segment ℝ (p + a * d) (p + b * d) = (fun t : ℝ => p + t * d) '' uIcc a b := by
   have h := image_segment ℝ (AffineMap.lineMap p (p + d) : ℝ →ᵃ[ℝ] ℂ) a b
   have hf : ∀ t : ℝ, (AffineMap.lineMap p (p + d) : ℝ →ᵃ[ℝ] ℂ) t = p + t * d := fun t => by
@@ -41,7 +43,8 @@ theorem segment_add_mul (p d : ℂ) (a b : ℝ) :
   rw [← h]
 
 /-- A segment between distinct points is an arc. -/
-theorem isArc_segment {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {a b : E} (h : a ≠ b) :
+theorem PlaneGraphs.isArc_segment {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {a b : E}
+    (h : a ≠ b) :
     IsArc (segment ℝ a b) a b := by
   have := (Path.segment a b).isArc_range (Path.segment_injective_of_ne h)
   rwa [Path.range_segment] at this
@@ -381,7 +384,7 @@ theorem IsContourScale.isArc_contourPiece (k : ZMod T.len) :
       sub_self, add_zero] at h'
     linarith
   have hseg : IsArc (D.offsetSeg T ε k) (D.offsetStart T ε k)
-      (D.cornerIn ε (T.dart k).2 (T.dart k).1) := isArc_segment hne
+      (D.cornerIn ε (T.dart k).2 (T.dart k).1) := PlaneGraphs.isArc_segment hne
   rw [offsetStart_succ, contourPiece]
   set u := (T.dart k).1
   set v := (T.dart k).2
@@ -419,7 +422,7 @@ theorem IsContourScale.isArc_contourPiece (k : ZMod T.len) :
       exact h3
     have hIcc : IsArc (Icc (0 : ℝ) (D.gapAngle v u - π)) 0 (D.gapAngle v u - π) := by
       rw [← segment_eq_Icc (by linarith)]
-      exact isArc_segment (by linarith)
+      exact PlaneGraphs.isArc_segment (by linarith)
     have harc := Janiszewski.isArc_image hIcc hcont.continuousOn hinj
     have hf0 : f 0 = D.cornerIn ε v u := by
       simp [hf, cornerIn, hκ]

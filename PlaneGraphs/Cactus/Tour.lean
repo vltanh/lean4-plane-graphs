@@ -178,19 +178,19 @@ theorem IsRegular.nextCCW_eq_of_gap_subset_inside (hD : D.IsRegular) (hc : c.IsC
   obtain ⟨r₁, hr₁, ⟨hn, -⟩ | ⟨hn, h₁, -⟩⟩ := hD.exists_gap_subset_inside hc ha hb hab
   · exact hn
   exfalso
-  obtain ⟨r₂, hr₂, ⟨-, h₂⟩ | ⟨h₂, -⟩⟩ := D.exists_sector_subset_inside hc ha hb hab
+  obtain ⟨r₂, hr₂, ⟨-, h₂⟩ | ⟨h₂, -⟩⟩ := D.exists_diskSector_subset_inside hc ha hb hab
   · -- the gap after `b` is both inside and outside
     obtain ⟨z, hz⟩ := (D.isConnected_gap hvb (lt_min hr₁ hr₂)).nonempty
-    have hz₁ : z ∈ D.inside c := h₁ (sector_mono (min_le_left _ _) hz)
+    have hz₁ : z ∈ D.inside c := h₁ (diskSector_mono (min_le_left _ _) hz)
     have hz₂ : z ∈ D.outside c := h₂ (by
-      have := sector_mono (min_le_right _ _) hz
+      have := diskSector_mono (min_le_right _ _) hz
       rwa [hn] at this)
     exact (D.disjoint_inside_outside c).le_bot ⟨hz₁, hz₂⟩
   · -- the gap after `a` is both inside and outside
     obtain ⟨z, hz⟩ := (D.isConnected_gap hva (lt_min hr hr₂)).nonempty
-    have hz₁ : z ∈ D.inside c := h (sector_mono (min_le_left _ _) hz)
+    have hz₁ : z ∈ D.inside c := h (diskSector_mono (min_le_left _ _) hz)
     have hz₂ : z ∈ D.outside c :=
-      h₂ (D.gap_subset_sector hva hvb hab.symm _ (sector_mono (min_le_right _ _) hz))
+      h₂ (D.gap_subset_diskSector hva hvb hab.symm _ (diskSector_mono (min_le_right _ _) hz))
     exact (D.disjoint_inside_outside c).le_bot ⟨hz₁, hz₂⟩
 
 /-- In a regular drawing, the two gaps at a vertex of a cycle between its two edges on the cycle do
@@ -200,17 +200,17 @@ theorem IsRegular.not_gap_subset_inside_and (hD : D.IsRegular) (hc : c.IsCycle)
     (hr' : 0 < r') (h : D.gap v a r ⊆ D.inside c) (h' : D.gap v b r' ⊆ D.inside c) : False := by
   have hna := hD.nextCCW_eq_of_gap_subset_inside hc ha hb hab hr h
   have hnb := hD.nextCCW_eq_of_gap_subset_inside hc hb ha hab.symm hr' h'
-  obtain ⟨r₂, hr₂, ⟨-, h₂⟩ | ⟨h₂, -⟩⟩ := D.exists_sector_subset_inside hc ha hb hab
+  obtain ⟨r₂, hr₂, ⟨-, h₂⟩ | ⟨h₂, -⟩⟩ := D.exists_diskSector_subset_inside hc ha hb hab
   · obtain ⟨z, hz⟩ := (D.isConnected_gap (c.adj_of_mem_edges hb) (lt_min hr' hr₂)).nonempty
-    have hz₁ : z ∈ D.inside c := h' (sector_mono (min_le_left _ _) hz)
+    have hz₁ : z ∈ D.inside c := h' (diskSector_mono (min_le_left _ _) hz)
     have hz₂ : z ∈ D.outside c := h₂ (by
-      have := sector_mono (min_le_right _ _) hz
+      have := diskSector_mono (min_le_right _ _) hz
       rwa [hnb] at this)
     exact (D.disjoint_inside_outside c).le_bot ⟨hz₁, hz₂⟩
   · obtain ⟨z, hz⟩ := (D.isConnected_gap (c.adj_of_mem_edges ha) (lt_min hr hr₂)).nonempty
-    have hz₁ : z ∈ D.inside c := h (sector_mono (min_le_left _ _) hz)
+    have hz₁ : z ∈ D.inside c := h (diskSector_mono (min_le_left _ _) hz)
     have hz₂ : z ∈ D.outside c := h₂ (by
-      have := sector_mono (min_le_right _ _) hz
+      have := diskSector_mono (min_le_right _ _) hz
       rwa [hna] at this)
     exact (D.disjoint_inside_outside c).le_bot ⟨hz₁, hz₂⟩
 

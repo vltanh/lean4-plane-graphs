@@ -23,8 +23,8 @@ A *cactus* is a connected graph in which every edge lies on at most one cycle.
   complement of `J` is bounded (unbounded). `D.inside c` and `D.outside c` are those of the polygon
   of a cycle `c`. A drawing is regular (`IsRegular`) when no point of it lies inside a cycle.
 * `ccwAngle a b ∈ [0, 2π)` is the counterclockwise angle from the direction of `a` to that of `b`,
-  and `sector p r a b` the open sector of the disk of radius `r` at `p` from the direction of `a`
-  counterclockwise to that of `b`. `D.nextCCW v u` is the neighbour of `v` after `u`
+  and `diskSector p r a b` the open sector of the disk of radius `r` at `p` from the direction of
+  `a` counterclockwise to that of `b`. `D.nextCCW v u` is the neighbour of `v` after `u`
   counterclockwise, and `D.gap v u r` the sector at `v` between the edges to `u` and to it.
 * A dart `(u, v)` is inner when, for a small radius, the gap at `v` after the edge to `u` lies
   inside a cycle through the edge, and outer otherwise. Keeping a face on the right, the dart
@@ -69,7 +69,7 @@ variable {a b c p : ℂ} {r s θ : ℝ}
 /-- The open sector of the disk of radius `r` at `p` swept counterclockwise from the direction of
 `a` to the direction of `b`. When `a` and `b` have the same direction, it is the punctured disk
 without the ray of `a`. -/
-def sector (p : ℂ) (r : ℝ) (a b : ℂ) : Set ℂ :=
+def diskSector (p : ℂ) (r : ℝ) (a b : ℂ) : Set ℂ :=
   {z | dist z p < r ∧ z ≠ p ∧ 0 < ccwAngle a (z - p) ∧
     (ccwAngle a (z - p) < ccwAngle a b ∨ ccwAngle a b = 0)}
 
@@ -171,7 +171,7 @@ def nextCCW (v w : V) : V :=
 /-- The gap after the edge from `v` to `w`: the open sector of the disk of radius `r` at the point
 of `v` between the directions of `w` and of the next neighbour counterclockwise. When `w` is the
 only neighbour of `v`, it is the punctured disk without the segment of the edge. -/
-def gap (v w : V) (r : ℝ) : Set ℂ := sector (D.pos v) r (D.dir v w) (D.dir v (D.nextCCW v w))
+def gap (v w : V) (r : ℝ) : Set ℂ := diskSector (D.pos v) r (D.dir v w) (D.dir v (D.nextCCW v w))
 
 end Order
 end SimpleGraph.PlaneDrawing
