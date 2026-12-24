@@ -30,8 +30,9 @@ A *cactus* is a connected graph in which every edge lies on at most one cycle.
   inside a cycle through the edge, and outer otherwise. Keeping a face on the right, the dart
   `(u, v)` is followed by `(v, D.nextCCW v u)`. An outer face walk (`OuterTour`) lists the outer
   darts, each once, in a cyclic order in which each dart is followed in this way by the next.
-* `wedge p d θ δ` is the open wedge at `p` around the direction of `d`, of opening angle `θ` and
-  radius `δ`. `Circle` is the unit circle of `ℂ`.
+* The open wedge at `p` around the direction of `d ≠ 0`, of opening angle `θ` and radius `δ`, is the
+  set of the points `z ≠ p` with `dist z p < δ` and `|arg ((z - p) / d)| < θ / 2`. `Circle` is the
+  unit circle of `ℂ`.
 
 ## Statements
 
@@ -221,19 +222,6 @@ structure OuterTour where
 end SimpleGraph.PlaneDrawing
 end
 
-section -- PlaneGraphs/Cactus/Wedge.lean
-open Set Real Complex Metric
-namespace Complex
-
-/-- The open wedge at `p` around the direction of `d`, of opening angle `θ` and radius `δ`: the
-points `z ≠ p` at distance less than `δ` from `p` whose direction from `p` makes an angle less than
-`θ / 2` with the direction of `d`. -/
-def wedge (p d : ℂ) (θ δ : ℝ) : Set ℂ :=
-  {z | z ≠ p ∧ dist z p < δ ∧ |arg ((z - p) / d)| < θ / 2}
-
-end Complex
-end
-
 -- END SHARED DEFINITIONS
 
 namespace CactusDrawingsChallenge
@@ -250,7 +238,7 @@ theorem exists_isRegular_image_subset_wedge {V : Type*} [Finite V] {G : SimpleGr
     (hG : G.IsCactus) (r : V) (p d : ℂ) (hd : d ≠ 0) {θ δ : ℝ} (hθ : 0 < θ)
     (hθπ : θ < Real.pi) (hδ : 0 < δ) :
     ∃ D : G.PlaneDrawing, D.IsRegular ∧ D.pos r = p ∧
-      D.image ⊆ insert p (Complex.wedge p d θ δ) := by
+      D.image ⊆ insert p {z | z ≠ p ∧ dist z p < δ ∧ |Complex.arg ((z - p) / d)| < θ / 2} := by
   sorry
 
 theorem isOuterDart_of_isBridge {V : Type*} [Finite V] {G : SimpleGraph V} (D : G.PlaneDrawing)

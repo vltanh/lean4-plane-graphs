@@ -38,7 +38,6 @@ CHALLENGES = {
         ('Drawing/Local', ['dir', 'nextCCW', 'gap']),
         ('Cactus/Defs', ['IsCactus']),
         ('Cactus/Tour', ['IsInnerDart', 'IsOuterDart', 'OuterTour']),
-        ('Cactus/Wedge', ['wedge']),
     ],
 }
 BEGIN = '-- BEGIN SHARED DEFINITIONS\n'

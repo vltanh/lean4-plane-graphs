@@ -35,7 +35,7 @@ theorem exists_isRegular_image_subset_wedge {V : Type*} [Finite V] {G : SimpleGr
     (hG : G.IsCactus) (r : V) (p d : ℂ) (hd : d ≠ 0) {θ δ : ℝ} (hθ : 0 < θ)
     (hθπ : θ < Real.pi) (hδ : 0 < δ) :
     ∃ D : G.PlaneDrawing, D.IsRegular ∧ D.pos r = p ∧
-      D.image ⊆ insert p (Complex.wedge p d θ δ) :=
+      D.image ⊆ insert p {z | z ≠ p ∧ dist z p < δ ∧ |Complex.arg ((z - p) / d)| < θ / 2} :=
   hG.exists_isRegular_image_subset_wedge r p d hd hθ hθπ hδ
 
 theorem isOuterDart_of_isBridge {V : Type*} [Finite V] {G : SimpleGraph V} (D : G.PlaneDrawing)

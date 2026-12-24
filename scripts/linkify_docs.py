@@ -45,7 +45,7 @@ MODULE_ROOTS = ('PlaneGraphs', 'CactusDrawings')
 # of the Challenges.
 PREFERRED_MODULE = tuple('PlaneGraphs.' + m for m in (
     'Topology.Sector', 'Drawing.Defs', 'Drawing.Basic', 'Topology.Inside', 'Drawing.Cycle',
-    'Drawing.Local', 'Cactus.Defs', 'Cactus.Tour', 'Cactus.Wedge')) + ('CactusDrawings.Challenge',)
+    'Drawing.Local', 'Cactus.Defs', 'Cactus.Tour')) + ('CactusDrawings.Challenge',)
 # The source directory of each module root whose `lean_lib` has a `srcDir`.
 SOURCE_DIRS = {'CactusDrawings': 'palomar'}
 # Directories, besides the repository root, against which paths in the documents are resolved.
