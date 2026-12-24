@@ -52,7 +52,7 @@ point in the cone and in `U`. -/
 def ConeDrawable (s : Set V) (r : V) : Prop :=
   ∀ (p e₁ e₂ : ℂ) (U : Set ℂ), 0 < cross e₁ e₂ → IsOpen U → p ∈ U →
     ∃ f : V → ℂ, G.IsPlaneOn f s ∧ G.IsRegularOn f s ∧ f r = p ∧
-      G.imageOn f s ⊆ insert p (U ∩ openCone p e₁ e₂)
+      G.straightImageOn f s ⊆ insert p (U ∩ openCone p e₁ e₂)
 
 variable (G) in
 /-- The edges inside `s` have, for every segment `[a, b]` and every open neighbourhood `U` of it, a
@@ -61,8 +61,8 @@ regular drawing with `x` at `a`, `y` at `b` and every other point on the segment
 def SegmentDrawable (s : Set V) (x y : V) : Prop :=
   ∀ (a b : ℂ) (U : Set ℂ), a ≠ b → IsOpen U → segment ℝ a b ⊆ U →
     ∃ f : V → ℂ, G.IsPlaneOn f s ∧ G.IsRegularOn f s ∧ f x = a ∧ f y = b ∧
-      G.imageOn f s ⊆ segment ℝ a b ∪ {z | z ∈ U ∧ 0 < cross (b - a) (z - a)} ∧
-      ∀ q : G.Walk x y, q.IsPath → (∀ w ∈ q.support, w ∈ s) → q.polygonOf f = segment ℝ a b
+      G.straightImageOn f s ⊆ segment ℝ a b ∪ {z | z ∈ U ∧ 0 < cross (b - a) (z - a)} ∧
+      ∀ q : G.Walk x y, q.IsPath → (∀ w ∈ q.support, w ∈ s) → q.straightPolygon f = segment ℝ a b
 
 /-- A positive real number that scales two vectors into a ball. -/
 private theorem exists_pos_norm_ofReal_mul_lt {ε : ℝ} (hε : 0 < ε) (w₁ w₂ : ℂ) :
@@ -77,7 +77,7 @@ private theorem exists_pos_norm_ofReal_mul_lt {ε : ℝ} (hε : 0 < ε) (w₁ w�
 theorem ConeDrawable.of_cross_eq_one {s : Set V} {r : V}
     (h : ∀ (p e₁ e₂ : ℂ) (U : Set ℂ), cross e₁ e₂ = 1 → IsOpen U → p ∈ U →
       ∃ f : V → ℂ, G.IsPlaneOn f s ∧ G.IsRegularOn f s ∧ f r = p ∧
-        G.imageOn f s ⊆ insert p (U ∩ openCone p e₁ e₂)) :
+        G.straightImageOn f s ⊆ insert p (U ∩ openCone p e₁ e₂)) :
     G.ConeDrawable s r := by
   intro p e₁ e₂ U hk hU hp
   have hk' : cross e₁ ((((cross e₁ e₂)⁻¹ : ℝ) : ℂ) * e₂) = 1 := by
@@ -92,7 +92,7 @@ theorem ConeDrawable.of_cross_eq_one {s : Set V} {r : V}
 theorem coneDrawable_singleton (r : V) : G.ConeDrawable {r} r := by
   intro p e₁ e₂ U _ _ _
   refine ⟨fun _ => p, isPlaneOn_singleton, isRegularOn_singleton, rfl, ?_⟩
-  rw [imageOn_singleton]
+  rw [straightImageOn_singleton]
   exact singleton_subset_iff.2 (mem_insert _ _)
 
 /-- A ray from a point avoids a set, given by coordinates. -/
@@ -134,12 +134,12 @@ theorem coneDrawable_union_of_bridge {A B : Set V} {r x : V} (hAB : Disjoint A B
   set f : V → ℂ := A.piecewise fA fB
   have hfA : EqOn f fA A := piecewise_eqOn A fA fB
   have hfB : EqOn f fB B := fun z hz => piecewise_eq_of_notMem A fA fB (disjoint_right.1 hAB hz)
-  rw [← imageOn_congr hfA] at hA₄
-  rw [← imageOn_congr hfB] at hB₄
+  rw [← straightImageOn_congr hfA] at hA₄
+  rw [← straightImageOn_congr hfB] at hB₄
   have hfr : f r = p := (hfA hr).trans hA₃
   have hfx : f x = q := (hfB hx).trans hB₃
   -- the images in coordinates
-  have hPA : ∀ α β, ofCoords p e₁ e₂ α β ∈ G.imageOn f A →
+  have hPA : ∀ α β, ofCoords p e₁ e₂ α β ∈ G.straightImageOn f A →
       (α = 0 ∧ β = 0) ∨ (0 < β ∧ β < α) := by
     intro α β h
     rcases hA₄ h with h | ⟨-, h⟩
@@ -147,7 +147,7 @@ theorem coneDrawable_union_of_bridge {A B : Set V} {r x : V} (hAB : Disjoint A B
     · simp_coords at h
       rw [hk] at h
       exact Or.inr ⟨by linarith [h.1], by linarith [h.2]⟩
-  have hPB : ∀ α β, ofCoords p e₁ e₂ α β ∈ G.imageOn f B → l ≤ β - α ∧ 0 < α ∧ α < β := by
+  have hPB : ∀ α β, ofCoords p e₁ e₂ α β ∈ G.straightImageOn f B → l ≤ β - α ∧ 0 < α ∧ α < β := by
     intro α β h
     rcases hB₄ h with h | ⟨⟨-, h₁⟩, h₂⟩
     · rw [hq, ofCoords_eq_ofCoords_iff hk0] at h
@@ -160,8 +160,8 @@ theorem coneDrawable_union_of_bridge {A B : Set V} {r x : V} (hAB : Disjoint A B
   have hseg : ∀ z ∈ segment ℝ p q,
       ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ z = ofCoords p e₁ e₂ (t * l) (t * (2 * l)) :=
     fun z hz => mem_segment_self_ofCoords (by rwa [hq] at hz)
-  have hpA : p ∈ G.imageOn f A := hfr ▸ apply_mem_imageOn hr
-  have hqB : q ∈ G.imageOn f B := hfx ▸ apply_mem_imageOn hx
+  have hpA : p ∈ G.straightImageOn f A := hfr ▸ apply_mem_straightImageOn hr
+  have hqB : q ∈ G.straightImageOn f B := hfx ▸ apply_mem_straightImageOn hx
   refine ⟨f, IsPlaneOn.union (hA₁.congr hfA.symm) (hB₁.congr hfB.symm) Subset.rfl Subset.rfl
     ?_ ?_ ?_ ?_, IsRegularOn.union (hA₂.congr hfA.symm) (hB₂.congr hfB.symm) ?_ ?_ ?_, hfr, ?_⟩
   · rw [Set.disjoint_left]
@@ -196,7 +196,7 @@ theorem coneDrawable_union_of_bridge {A B : Set V} {r x : V} (hAB : Disjoint A B
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
   · intro z hz hzA
-    rcases mem_imageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
+    rcases mem_straightImageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
     · exact absurd h hzA
     · obtain ⟨α, β, rfl⟩ := exists_eq_ofCoords hk0 p z
       obtain ⟨-, h1, h2⟩ := hPB α β h
@@ -212,7 +212,7 @@ theorem coneDrawable_union_of_bridge {A B : Set V} {r x : V} (hAB : Disjoint A B
       refine exists_ray_of_coords hk0 0 1 (Or.inr one_ne_zero) fun s hs hm => ?_
       rcases hPA _ _ hm with ⟨h3, -⟩ | ⟨-, h3⟩ <;> nlinarith
   · intro z hz hzB
-    rcases mem_imageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
+    rcases mem_straightImageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
     · obtain ⟨α, β, rfl⟩ := exists_eq_ofCoords hk0 p z
       have h1 : β - α < l := by rcases hPA α β h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> linarith
       refine exists_ray_of_coords hk0 0 (-1) (Or.inr (by norm_num)) fun t ht hm => ?_
@@ -230,7 +230,7 @@ theorem coneDrawable_union_of_bridge {A B : Set V} {r x : V} (hAB : Disjoint A B
       have := (hPB _ _ hm).1
       nlinarith
   · intro z hz
-    rcases mem_imageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
+    rcases mem_straightImageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
     · rcases hA₄ h with h | ⟨h1, h2⟩
       · exact Or.inl h
       · exact Or.inr ⟨h1, openCone_subset_openCone_add_right h2⟩
@@ -297,16 +297,16 @@ theorem coneDrawable_union_of_cycle {A B : Set V} {r x y : V} (hAB : Disjoint A 
   set f : V → ℂ := A.piecewise fA fB
   have hfA : EqOn f fA A := piecewise_eqOn A fA fB
   have hfB : EqOn f fB B := fun z hz => piecewise_eq_of_notMem A fA fB (disjoint_right.1 hAB hz)
-  rw [← imageOn_congr hfA] at hA₄
-  rw [← imageOn_congr hfB] at hB₅
+  rw [← straightImageOn_congr hfA] at hA₄
+  rw [← straightImageOn_congr hfB] at hB₅
   have hfr : f r = p := (hfA hr).trans hA₃
   have hfx : f x = X := (hfB hx).trans hB₃
   have hfy : f y = Y := (hfB hy).trans hB₄
   have hA₁' := hA₁.congr hfA.symm
   have hB₁' := hB₁.congr hfB.symm
-  have hpA : p ∈ G.imageOn f A := hfr ▸ apply_mem_imageOn hr
+  have hpA : p ∈ G.straightImageOn f A := hfr ▸ apply_mem_straightImageOn hr
   -- the images in coordinates
-  have hPA : ∀ α β, ofCoords p e₁ e₂ α β ∈ G.imageOn f A →
+  have hPA : ∀ α β, ofCoords p e₁ e₂ α β ∈ G.straightImageOn f A →
       (α = 0 ∧ β = 0) ∨ (0 < β ∧ β < α ∧ β < 3 * l) := by
     intro α β h
     rcases hA₄ h with h | ⟨⟨-, h1⟩, h2⟩
@@ -315,7 +315,7 @@ theorem coneDrawable_union_of_cycle {A B : Set V} {r x y : V} (hAB : Disjoint A 
       simp_coords at h1' h2
       rw [hk] at h1' h2
       exact Or.inr ⟨by linarith [h2.1], by linarith [h2.2], by linarith⟩
-  have hPB : ∀ α β, ofCoords p e₁ e₂ α β ∈ G.imageOn f B → 0 < α ∧ α < β ∧ 3 * l ≤ β := by
+  have hPB : ∀ α β, ofCoords p e₁ e₂ α β ∈ G.straightImageOn f B → 0 < α ∧ α < β ∧ 3 * l ≤ β := by
     intro α β h
     rcases hB₅ h with h | ⟨⟨-, h1⟩, h2⟩
     · rw [hX, hY] at h
@@ -339,7 +339,7 @@ theorem coneDrawable_union_of_cycle {A B : Set V} {r x y : V} (hAB : Disjoint A 
     rcases hv' with rfl | rfl
     · exact ⟨l, le_rfl, by linarith, hfx⟩
     · exact ⟨2 * l, by linarith, le_rfl, hfy⟩
-  have hfvB : ∀ ⦃v⦄, v ∈ B → f v ∈ G.imageOn f B := fun v hv => apply_mem_imageOn hv
+  have hfvB : ∀ ⦃v⦄, v ∈ B → f v ∈ G.straightImageOn f B := fun v hv => apply_mem_straightImageOn hv
   refine ⟨f, IsPlaneOn.union hA₁' hB₁' Subset.rfl Subset.rfl ?_ ?_ ?_ ?_,
     IsRegularOn.union (hA₂.congr hfA.symm) (hB₂.congr hfB.symm) ?_ ?_ ?_, hfr, ?_⟩
   · rw [Set.disjoint_left]
@@ -389,8 +389,8 @@ theorem coneDrawable_union_of_cycle {A B : Set V} {r x y : V} (hAB : Disjoint A 
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
     refine Or.inr (Or.inr ?_)
-    rw [Walk.polygonOf_congr h, Walk.polygonOf_cons, Walk.polygonOf_concat, hfr, hfx, hfy,
-      Walk.polygonOf_congr_fun (fun w hw => hfB (hPs w hw)), hB₆ P hP hPs]
+    rw [Walk.straightPolygon_congr h, Walk.straightPolygon_cons, Walk.straightPolygon_concat, hfr,
+      hfx, hfy, Walk.straightPolygon_congr_fun (fun w hw => hfB (hPs w hw)), hB₆ P hP hPs]
     set J := segment ℝ p X ∪ (segment ℝ X Y ∪ segment ℝ Y p) with hJ
     have hJc : ∀ α β, ofCoords p e₁ e₂ α β ∈ J → α ≤ β ∧ β ≤ 3 * l := by
       intro α β h
@@ -413,7 +413,7 @@ theorem coneDrawable_union_of_cycle {A B : Set V} {r x y : V} (hAB : Disjoint A 
     intro z hz hzin
     by_cases hzJ : z ∈ J
     · exact hzin.1 hzJ
-    rcases mem_imageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
+    rcases mem_straightImageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
     · obtain ⟨α, β, rfl⟩ := exists_eq_ofCoords hk0 p z
       rcases hPA α β h with ⟨rfl, rfl⟩ | ⟨h1, h2, -⟩
       · exact hzJ (Or.inl (by rw [ofCoords_zero_zero]; exact left_mem_segment ℝ p X))
@@ -443,11 +443,11 @@ theorem coneDrawable_union_of_cycle {A B : Set V} {r x y : V} (hAB : Disjoint A 
         exact hzJ (Or.inr (Or.inr hzs))
   · intro z hz hzA
     have key : ∀ α β, 0 < α → α < β → ∃ w : ℂ, w ≠ 0 ∧
-        ∀ t : ℝ, 0 ≤ t → ofCoords p e₁ e₂ α β + t * w ∉ G.imageOn f A := by
+        ∀ t : ℝ, 0 ≤ t → ofCoords p e₁ e₂ α β + t * w ∉ G.straightImageOn f A := by
       intro α β h1 h2
       refine exists_ray_of_coords hk0 0 1 (Or.inr one_ne_zero) fun t ht hm => ?_
       rcases hPA _ _ hm with ⟨h3, -⟩ | ⟨-, h3, -⟩ <;> nlinarith
-    rcases mem_imageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
+    rcases mem_straightImageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
     · exact absurd h hzA
     · obtain ⟨α, β, rfl⟩ := exists_eq_ofCoords hk0 p z
       obtain ⟨h1, h2, -⟩ := hPB α β h
@@ -462,12 +462,12 @@ theorem coneDrawable_union_of_cycle {A B : Set V} {r x y : V} (hAB : Disjoint A 
       exact key _ _ (by nlinarith) (by nlinarith)
   · intro z hz hzB
     have key : ∀ α β, β < 3 * l → ∃ w : ℂ, w ≠ 0 ∧
-        ∀ t : ℝ, 0 ≤ t → ofCoords p e₁ e₂ α β + t * w ∉ G.imageOn f B := by
+        ∀ t : ℝ, 0 ≤ t → ofCoords p e₁ e₂ α β + t * w ∉ G.straightImageOn f B := by
       intro α β h1
       refine exists_ray_of_coords hk0 0 (-1) (Or.inr (by norm_num)) fun t ht hm => ?_
       have := (hPB _ _ hm).2.2
       linarith
-    rcases mem_imageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
+    rcases mem_straightImageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
     · obtain ⟨α, β, rfl⟩ := exists_eq_ofCoords hk0 p z
       refine key α β ?_
       rcases hPA α β h with ⟨-, rfl⟩ | ⟨-, -, h3⟩ <;> linarith
@@ -481,7 +481,7 @@ theorem coneDrawable_union_of_cycle {A B : Set V} {r x y : V} (hAB : Disjoint A 
         · exact ht
       exact key _ _ (by nlinarith)
   · intro z hz
-    rcases mem_imageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
+    rcases mem_straightImageOn_union hz with h | h | ⟨u, v, hu, hv, huv, hzs⟩
     · rcases hA₄ h with h | ⟨⟨h1, -⟩, h2⟩
       · exact Or.inl h
       · exact Or.inr ⟨h1, openCone_subset_openCone_add_right h2⟩
@@ -541,11 +541,11 @@ theorem segmentDrawable_union {T B : Set V} {x x' y : V} (hTB : Disjoint T B) (h
   obtain ⟨μ, fB, hμ₀, hμ₁, hB₁, hB₂, hB₃, hB₄, hcB, hB₅, hB₆⟩ : ∃ (μ : ℝ) (fB : V → ℂ),
       1 / 4 < μ ∧ μ ≤ 1 ∧ G.IsPlaneOn fB B ∧ G.IsRegularOn fB B ∧
       fB x' = ofCoords a v n μ 0 ∧ fB y = b ∧
-      (∀ σ τ, ofCoords a v n σ τ ∈ G.imageOn fB B →
+      (∀ σ τ, ofCoords a v n σ τ ∈ G.straightImageOn fB B →
         (μ ≤ σ ∧ σ ≤ 1 ∧ τ = 0) ∨ (1 / 4 < σ ∧ 0 < τ)) ∧
-      G.imageOn fB B ⊆ segment ℝ a b ∪ {z | z ∈ U ∧ 0 < cross v (z - a)} ∧
+      G.straightImageOn fB B ⊆ segment ℝ a b ∪ {z | z ∈ U ∧ 0 < cross v (z - a)} ∧
       ∀ Q'' : G.Walk x' y, Q''.IsPath → (∀ w ∈ Q''.support, w ∈ B) →
-        segment ℝ a (ofCoords a v n μ 0) ∪ Q''.polygonOf fB = segment ℝ a b := by
+        segment ℝ a (ofCoords a v n μ 0) ∪ Q''.straightPolygon fB = segment ℝ a b := by
     have hUBo : IsOpen (U ∩ {z | 1 / 4 < cross (z - a) n}) :=
       hU.inter (isOpen_lt continuous_const (continuous_sub_cross n a))
     rcases hB with ⟨rfl, hB⟩ | ⟨-, hB⟩
@@ -571,7 +571,8 @@ theorem segmentDrawable_union {T B : Set V} {x x' y : V} (hTB : Disjoint T B) (h
           simp_coords at h2 ⊢
           rw [hk] at h2 ⊢
           linarith [h2.1, h2.2]
-      · rw [Walk.eq_nil_iff_nil.2 (Walk.isPath_iff_nil.1 hQ''), Walk.polygonOf_nil, union_empty]
+      · rw [Walk.eq_nil_iff_nil.2 (Walk.isPath_iff_nil.1 hQ''), Walk.straightPolygon_nil,
+          union_empty]
     · have ha' : ofCoords a v n (1 / 2) 0 ∈ segment ℝ a b := by
         have := ofCoords_mem_segment_self (p := a) (e₁ := v) (e₂ := n) (α' := 1) (β' := 0)
           (t := 1 / 2) (by norm_num) (by norm_num)
@@ -621,15 +622,15 @@ theorem segmentDrawable_union {T B : Set V} {x x' y : V} (hTB : Disjoint T B) (h
   set f : V → ℂ := T.piecewise fT fB
   have hfT : EqOn f fT T := piecewise_eqOn T fT fB
   have hfB : EqOn f fB B := fun z hz => piecewise_eq_of_notMem T fT fB (disjoint_right.1 hTB hz)
-  rw [← imageOn_congr hfT] at hT₄
-  rw [← imageOn_congr hfB] at hB₅ hcB
+  rw [← straightImageOn_congr hfT] at hT₄
+  rw [← straightImageOn_congr hfB] at hB₅ hcB
   have hfx : f x = a := (hfT hx).trans hT₃
   have hfx' : f x' = ofCoords a v n μ 0 := (hfB hx').trans hB₃
   have hfy : f y = b := (hfB hy).trans hB₄
-  have haT : a ∈ G.imageOn f T := hfx ▸ apply_mem_imageOn hx
-  have ha'B : ofCoords a v n μ 0 ∈ G.imageOn f B := hfx' ▸ apply_mem_imageOn hx'
+  have haT : a ∈ G.straightImageOn f T := hfx ▸ apply_mem_straightImageOn hx
+  have ha'B : ofCoords a v n μ 0 ∈ G.straightImageOn f B := hfx' ▸ apply_mem_straightImageOn hx'
   -- the image of the side of `x` in coordinates
-  have hcT : ∀ σ τ, ofCoords a v n σ τ ∈ G.imageOn f T →
+  have hcT : ∀ σ τ, ofCoords a v n σ τ ∈ G.straightImageOn f T →
       (σ = 0 ∧ τ = 0) ∨ (σ < 1 / 4 ∧ 0 < τ) := by
     intro σ τ h
     rcases hT₄ h with h | ⟨⟨-, h1⟩, h2⟩
@@ -678,13 +679,13 @@ theorem segmentDrawable_union {T B : Set V} {x x' y : V} (hTB : Disjoint T B) (h
   · intro z hz hzT
     -- a point off the image of `T` leaves it along `-n` or `n`
     have key : ∀ σ τ, (0 < σ ∧ τ ≤ 0) ∨ 1 / 4 < σ → ∃ w : ℂ, w ≠ 0 ∧
-        ∀ t : ℝ, 0 ≤ t → ofCoords a v n σ τ + t * w ∉ G.imageOn f T := by
+        ∀ t : ℝ, 0 ≤ t → ofCoords a v n σ τ + t * w ∉ G.straightImageOn f T := by
       rintro σ τ (⟨h1, h2⟩ | h1)
       · refine exists_ray_of_coords hk0 0 (-1) (Or.inr (by norm_num)) fun t ht hm => ?_
         rcases hcT _ _ hm with ⟨h3, -⟩ | ⟨-, h3⟩ <;> linarith
       · refine exists_ray_of_coords hk0 0 1 (Or.inr one_ne_zero) fun t ht hm => ?_
         rcases hcT _ _ hm with ⟨h3, -⟩ | ⟨h3, -⟩ <;> linarith
-    rcases mem_imageOn_union hz with h | h | ⟨u, w, hu, hw, huw, hzs⟩
+    rcases mem_straightImageOn_union hz with h | h | ⟨u, w, hu, hw, huw, hzs⟩
     · exact absurd h hzT
     · obtain ⟨σ, τ, rfl⟩ := exists_eq_ofCoords hk0 a z
       rcases hcB σ τ h with ⟨h1, -, h2⟩ | ⟨h1, -⟩
@@ -701,13 +702,13 @@ theorem segmentDrawable_union {T B : Set V} {x x' y : V} (hTB : Disjoint T B) (h
   · intro z hz hzB
     -- a point off the image of `B` leaves it along `n` or `-n`
     have key : ∀ σ τ, σ < 1 / 4 ∨ (σ < μ ∧ τ ≤ 0) → ∃ w : ℂ, w ≠ 0 ∧
-        ∀ t : ℝ, 0 ≤ t → ofCoords a v n σ τ + t * w ∉ G.imageOn f B := by
+        ∀ t : ℝ, 0 ≤ t → ofCoords a v n σ τ + t * w ∉ G.straightImageOn f B := by
       rintro σ τ (h1 | ⟨h1, h2⟩)
       · refine exists_ray_of_coords hk0 0 1 (Or.inr one_ne_zero) fun t ht hm => ?_
         rcases hcB _ _ hm with ⟨h3, -, -⟩ | ⟨h3, -⟩ <;> linarith
       · refine exists_ray_of_coords hk0 0 (-1) (Or.inr (by norm_num)) fun t ht hm => ?_
         rcases hcB _ _ hm with ⟨h3, -, -⟩ | ⟨-, h3⟩ <;> linarith
-    rcases mem_imageOn_union hz with h | h | ⟨u, w, hu, hw, huw, hzs⟩
+    rcases mem_straightImageOn_union hz with h | h | ⟨u, w, hu, hw, huw, hzs⟩
     · obtain ⟨σ, τ, rfl⟩ := exists_eq_ofCoords hk0 a z
       rcases hcT σ τ h with ⟨h1, -⟩ | ⟨h1, -⟩
       · exact key σ τ (Or.inl (by linarith))
@@ -722,7 +723,7 @@ theorem segmentDrawable_union {T B : Set V} {x x' y : V} (hTB : Disjoint T B) (h
         · exact ht
       exact key _ _ (Or.inr ⟨by nlinarith, by simp⟩)
   · intro z hz
-    rcases mem_imageOn_union hz with h | h | ⟨u, w, hu, hw, huw, hzs⟩
+    rcases mem_straightImageOn_union hz with h | h | ⟨u, w, hu, hw, huw, hzs⟩
     · rcases hT₄ h with h | ⟨⟨h1, -⟩, h2⟩
       · rw [h]; exact Or.inl (left_mem_segment ℝ _ _)
       · obtain ⟨σ, τ, rfl⟩ := exists_eq_ofCoords hk0 a z
@@ -735,8 +736,8 @@ theorem segmentDrawable_union {T B : Set V} {x x' y : V} (hTB : Disjoint T B) (h
       rw [hfx, hfx'] at hzs
       exact Or.inl ((convex_segment a b).segment_subset (left_mem_segment ℝ a b) ha'b hzs)
   · obtain ⟨Q'', hQ''₁, hQ''₂, hedges⟩ := hpath Q hQ hQs
-    rw [Walk.polygonOf_eq_of_edges_eq_cons hedges, segOf_mk, hfx, hfx',
-      Walk.polygonOf_congr_fun (fun w hw => hfB (hQ''₂ w hw))]
+    rw [Walk.straightPolygon_eq_of_edges_eq_cons hedges, straightSeg_mk, hfx, hfx',
+      Walk.straightPolygon_congr_fun (fun w hw => hfB (hQ''₂ w hw))]
     exact hB₆ Q'' hQ''₁ hQ''₂
 
 end SimpleGraph

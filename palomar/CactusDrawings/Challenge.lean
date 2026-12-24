@@ -76,6 +76,29 @@ def diskSector (p : ℂ) (r : ℝ) (a b : ℂ) : Set ℂ :=
 end Complex
 end
 
+section -- PlaneGraphs/Drawing/Straight.lean
+open Set
+namespace SimpleGraph
+variable {V : Type*} {G : SimpleGraph V} {f g : V → ℂ} {s s₁ s₂ : Set V} {u v w : V}
+
+/-- The segment of an edge for a placement `f` of the vertices. -/
+def straightSeg (f : V → ℂ) : Sym2 V → Set ℂ :=
+  Sym2.lift ⟨fun u v => segment ℝ (f u) (f v), fun _ _ => segment_symm ℝ _ _⟩
+
+/-- The points of the vertices of `s` and the segments of the edges of `G` inside `s`, for the
+placement `f`. -/
+def straightImageOn (G : SimpleGraph V) (f : V → ℂ) (s : Set V) : Set ℂ :=
+  f '' s ∪ {z | ∃ u v, u ∈ s ∧ v ∈ s ∧ G.Adj u v ∧ z ∈ segment ℝ (f u) (f v)}
+
+namespace Walk
+
+/-- The union of the segments of the edges of a walk, for the placement `f`. -/
+def straightPolygon (p : G.Walk u v) (f : V → ℂ) : Set ℂ := ⋃ e ∈ p.edges, straightSeg f e
+
+end Walk
+end SimpleGraph
+end
+
 section -- PlaneGraphs/Drawing/Defs.lean
 namespace SimpleGraph
 variable {V : Type*} (G : SimpleGraph V)
@@ -98,14 +121,13 @@ namespace SimpleGraph.PlaneDrawing
 variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (D : G.PlaneDrawing)
 
 /-- The segment of an edge: for `s(u, v)`, the segment between the points of `u` and `v`. -/
-def seg : Sym2 V → Set ℂ :=
-  Sym2.lift ⟨fun u v => segment ℝ (D.pos u) (D.pos v), fun _ _ => segment_symm ℝ _ _⟩
+def seg : Sym2 V → Set ℂ := straightSeg D.pos
 
 /-- The image of the drawing: the points of the vertices and the segments of the edges. -/
-def image : Set ℂ := range D.pos ∪ ⋃ e ∈ G.edgeSet, D.seg e
+protected def image : Set ℂ := G.straightImageOn D.pos univ
 
 /-- The union of the segments of the edges of a walk; for a cycle, its polygon. -/
-def polygon {u v : V} (p : G.Walk u v) : Set ℂ := ⋃ e ∈ p.edges, D.seg e
+def polygon {u v : V} (p : G.Walk u v) : Set ℂ := p.straightPolygon D.pos
 
 end SimpleGraph.PlaneDrawing
 end

@@ -30,6 +30,7 @@ import all PlaneGraphs.Drawing.Local
 import all PlaneGraphs.Drawing.OnSet
 import all PlaneGraphs.Drawing.Replace
 import all PlaneGraphs.Drawing.Rotation
+import all PlaneGraphs.Drawing.Straight
 import all PlaneGraphs.Subdivision
 import all PlaneGraphs.Topology.Cone
 import all PlaneGraphs.Topology.CrossCut

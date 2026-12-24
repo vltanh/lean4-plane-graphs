@@ -15,6 +15,7 @@ public import PlaneGraphs.Drawing.Cycle
   its other end inside the cycle or on it.
 * `SimpleGraph.PlaneDrawing.disjoint_seg_inside`: an edge with no end inside a cycle, which is an
   edge of the cycle when both its ends are on it, has no point inside the cycle.
+* `Set.attachedPiece S att x`: the vertex `x` and the vertices of `S` that `att` attaches at `x`.
 * `SimpleGraph.PlaneDrawing.exists_replace`: the vertices of a set `S`, each attached through the
   vertices of `S` to one vertex `x` outside `S`, can be drawn again, those attached at `x` with `x`
   by a drawing of the subgraph they induce that lies in a region at `x` off the drawing, when the
@@ -135,15 +136,29 @@ theorem disjoint_seg_inside (hc : c.IsCycle) {u w : V} (huw : G.Adj u w)
     ((D.pos_mem_polygon_iff hc.not_nil).1 (hcl _ (D.pos_mem_seg (Sym2.mem_mk_left u w)) hu))
     ((D.pos_mem_polygon_iff hc.not_nil).1 (hcl _ (D.pos_mem_seg (Sym2.mem_mk_right u w)) hw)))
 
+end SimpleGraph.PlaneDrawing
+
 /-! ### Replacing pieces of a drawing -/
 
+namespace Set
+
+variable {V : Type*}
+
 /-- The piece attached at `x`: `x` and the vertices of `S` that `att` attaches at `x`. -/
-def piece (S : Set V) (att : V → V) (x : V) : Set V := insert x {v | v ∈ S ∧ att v = x}
+def attachedPiece (S : Set V) (att : V → V) (x : V) : Set V := insert x {v | v ∈ S ∧ att v = x}
 
-theorem mem_piece_self (S : Set V) (att : V → V) (x : V) : x ∈ piece S att x := mem_insert _ _
+theorem mem_attachedPiece_self (S : Set V) (att : V → V) (x : V) : x ∈ S.attachedPiece att x :=
+  mem_insert _ _
 
-theorem mem_piece_att {S : Set V} {att : V → V} {v : V} (hv : v ∈ S) : v ∈ piece S att (att v) :=
+theorem mem_attachedPiece_att {S : Set V} {att : V → V} {v : V} (hv : v ∈ S) :
+    v ∈ S.attachedPiece att (att v) :=
   Or.inr ⟨hv, rfl⟩
+
+end Set
+
+namespace SimpleGraph.PlaneDrawing
+
+variable {V : Type*} {G : SimpleGraph V} (D : G.PlaneDrawing)
 
 /-- Replacing pieces of a drawing. Let `S` be a set of vertices and `att` attach each vertex of `S`
 at a vertex outside `S`, so that an edge from a vertex `u` of `S` goes to a vertex of `S` attached
@@ -157,22 +172,24 @@ theorem exists_replace {S : Set V} {att : V → V} (hatt : ∀ u ∈ S, att u �
     (hadj : ∀ ⦃u w : V⦄, u ∈ S → G.Adj u w → (w ∈ S ∧ att w = att u) ∨ w = att u)
     {Ω : V → Set ℂ} (hΩ : ∀ u ∈ S, Disjoint (Ω (att u)) D.image)
     (hΩΩ : ∀ u ∈ S, ∀ w ∈ S, att u ≠ att w → Disjoint (Ω (att u)) (Ω (att w)))
-    (E : ∀ x, (G.induce (piece S att x)).PlaneDrawing)
-    (hEx : ∀ u ∈ S, (E (att u)).pos ⟨att u, mem_piece_self S att (att u)⟩ = D.pos (att u))
+    (E : ∀ x, (G.induce (S.attachedPiece att x)).PlaneDrawing)
+    (hEx : ∀ u ∈ S, (E (att u)).pos ⟨att u, mem_attachedPiece_self S att (att u)⟩ = D.pos (att u))
     (hEΩ : ∀ u ∈ S, (E (att u)).image ⊆ insert (D.pos (att u)) (Ω (att u))) :
     ∃ D' : G.PlaneDrawing, (∀ v ∉ S, D'.pos v = D.pos v) ∧
-      (∀ u ∈ S, ∀ v (hv : v ∈ piece S att (att u)), D'.pos v = (E (att u)).pos ⟨v, hv⟩) ∧
+      (∀ u ∈ S, ∀ v (hv : v ∈ S.attachedPiece att (att u)), D'.pos v = (E (att u)).pos ⟨v, hv⟩) ∧
       ∀ z ∈ D'.image, (∃ v ∉ S, D.pos v = z) ∨
         (∃ v w, v ∉ S ∧ w ∉ S ∧ G.Adj v w ∧ z ∈ D.seg s(v, w)) ∨
           ∃ u ∈ S, z ∈ (E (att u)).image := by
   classical
-  have htr : ∀ x y, x = y → ∀ v (hx : v ∈ piece S att x) (hy : v ∈ piece S att y),
+  have htr : ∀ x y, x = y → ∀ v (hx : v ∈ S.attachedPiece att x) (hy : v ∈ S.attachedPiece att y),
       (E x).pos ⟨v, hx⟩ = (E y).pos ⟨v, hy⟩ := by
     rintro x _ rfl v hx hy
     rfl
-  let q : V → ℂ := fun v => if hv : v ∈ S then (E (att v)).pos ⟨v, mem_piece_att hv⟩ else D.pos v
+  let q : V → ℂ := fun v =>
+    if hv : v ∈ S then (E (att v)).pos ⟨v, mem_attachedPiece_att hv⟩ else D.pos v
   have hqR : ∀ v, v ∉ S → q v = D.pos v := fun v hv => dite_eq_right hv
-  have hqP : ∀ u ∈ S, ∀ v (hv : v ∈ piece S att (att u)), q v = (E (att u)).pos ⟨v, hv⟩ := by
+  have hqP : ∀ u ∈ S, ∀ v (hv : v ∈ S.attachedPiece att (att u)),
+      q v = (E (att u)).pos ⟨v, hv⟩ := by
     intro u hu v hv
     rcases hv with hv | ⟨hvS, hvx⟩
     · subst hv
@@ -183,27 +200,27 @@ theorem exists_replace {S : Set V} {att : V → V} (hatt : ∀ u ∈ S, att u �
   have hqΩ : ∀ u ∈ S, q u ∈ Ω (att u) := by
     intro u hu
     have h1 : q u ∈ insert (D.pos (att u)) (Ω (att u)) := by
-      rw [hqP u hu u (mem_piece_att hu)]
+      rw [hqP u hu u (mem_attachedPiece_att hu)]
       exact hEΩ u hu ((E (att u)).pos_mem_image _)
     refine h1.resolve_left fun h => ?_
-    rw [hqP u hu u (mem_piece_att hu), ← hEx u hu] at h
+    rw [hqP u hu u (mem_attachedPiece_att hu), ← hEx u hu] at h
     have huu : u = att u := congrArg Subtype.val ((E (att u)).injective h)
     exact hatt u hu (huu ▸ hu)
   have hcls : ∀ ⦃v w⦄, G.Adj v w → (v ∉ S ∧ w ∉ S) ∨
-      ∃ u ∈ S, v ∈ piece S att (att u) ∧ w ∈ piece S att (att u) := by
+      ∃ u ∈ S, v ∈ S.attachedPiece att (att u) ∧ w ∈ S.attachedPiece att (att u) := by
     intro v w h
     by_cases hv : v ∈ S
-    · refine Or.inr ⟨v, hv, mem_piece_att hv, ?_⟩
+    · refine Or.inr ⟨v, hv, mem_attachedPiece_att hv, ?_⟩
       rcases hadj hv h with ⟨hw, hwv⟩ | hw
       · exact Or.inr ⟨hw, hwv⟩
       · exact Or.inl hw
     · by_cases hw : w ∈ S
-      · refine Or.inr ⟨w, hw, ?_, mem_piece_att hw⟩
+      · refine Or.inr ⟨w, hw, ?_, mem_attachedPiece_att hw⟩
         rcases hadj hw h.symm with ⟨hv', -⟩ | hv'
         · exact absurd hv' hv
         · exact Or.inl hv'
       · exact Or.inl ⟨hv, hw⟩
-  have hout : ∀ u ∈ S, ∀ z, z ∉ piece S att (att u) →
+  have hout : ∀ u ∈ S, ∀ z, z ∉ S.attachedPiece att (att u) →
       q z ∉ insert (D.pos (att u)) (Ω (att u)) := by
     intro u hu z hz hzin
     by_cases hzS : z ∈ S
@@ -218,18 +235,19 @@ theorem exists_replace {S : Set V} {att : V → V} (hatt : ∀ u ∈ S, att u �
   have hsegR : ∀ ⦃v w⦄, v ∉ S → w ∉ S → segment ℝ (q v) (q w) = D.seg s(v, w) := by
     intro v w hv hw
     rw [hqR v hv, hqR w hw, seg_mk]
-  have hsegP : ∀ u ∈ S, ∀ ⦃v w⦄ (hv : v ∈ piece S att (att u)) (hw : w ∈ piece S att (att u)),
+  have hsegP : ∀ u ∈ S, ∀ ⦃v w⦄ (hv : v ∈ S.attachedPiece att (att u))
+      (hw : w ∈ S.attachedPiece att (att u)),
       segment ℝ (q v) (q w) = (E (att u)).seg s(⟨v, hv⟩, ⟨w, hw⟩) := by
     intro u hu v w hv hw
     rw [hqP u hu v hv, hqP u hu w hw, seg_mk]
-  have hsegPsub : ∀ u ∈ S, ∀ ⦃v w⦄ (hv : v ∈ piece S att (att u))
-      (hw : w ∈ piece S att (att u)), G.Adj v w →
+  have hsegPsub : ∀ u ∈ S, ∀ ⦃v w⦄ (hv : v ∈ S.attachedPiece att (att u))
+      (hw : w ∈ S.attachedPiece att (att u)), G.Adj v w →
       segment ℝ (q v) (q w) ⊆ insert (D.pos (att u)) (Ω (att u)) := by
     intro u hu v w hv hw h
     rw [hsegP u hu hv hw]
     exact ((E (att u)).seg_subset_image h).trans (hEΩ u hu)
   have hRP : ∀ ⦃v w v' w'⦄, G.Adj v w → G.Adj v' w' → v ∉ S → w ∉ S → ∀ u ∈ S,
-      ∀ (hv' : v' ∈ piece S att (att u)) (hw' : w' ∈ piece S att (att u)),
+      ∀ (hv' : v' ∈ S.attachedPiece att (att u)) (hw' : w' ∈ S.attachedPiece att (att u)),
       segment ℝ (q v) (q w) ∩ segment ℝ (q v') (q w') ⊆ q '' ({v, w} ∩ {v', w'}) := by
     intro v w v' w' h h' hv hw u hu hv' hw' z ⟨hz, hz'⟩
     rw [hsegR hv hw] at hz
@@ -251,8 +269,8 @@ theorem exists_replace {S : Set V} {att : V → V} (hatt : ∀ u ∈ S, att u �
   · intro v w hvw
     by_cases hv : v ∈ S <;> by_cases hw : w ∈ S
     · by_cases hx : att v = att w
-      · have hw' : w ∈ piece S att (att v) := Or.inr ⟨hw, hx.symm⟩
-        rw [hqP v hv v (mem_piece_att hv), hqP v hv w hw'] at hvw
+      · have hw' : w ∈ S.attachedPiece att (att v) := Or.inr ⟨hw, hx.symm⟩
+        rw [hqP v hv v (mem_attachedPiece_att hv), hqP v hv w hw'] at hvw
         exact congrArg Subtype.val ((E (att v)).injective hvw)
       · exact absurd hvw ((hΩΩ v hv w hw hx).ne_of_mem (hqΩ v hv) (hqΩ w hw))
     · rw [hqR w hw] at hvw
@@ -268,7 +286,7 @@ theorem exists_replace {S : Set V} {att : V → V} (hatt : ∀ u ∈ S, att u �
       · exact fun hzs => hΩD z hz _ (D.seg_subset_image h hzs) (hqΩ z hz)
       · rw [hqR z hz]
         exact D.notMem_segment h hzv hzw
-    · by_cases hz : z ∈ piece S att (att u)
+    · by_cases hz : z ∈ S.attachedPiece att (att u)
       · rw [hsegP u hu hv hw, hqP u hu z hz, seg_mk]
         exact (E (att u)).notMem_segment (u := ⟨v, hv⟩) (v := ⟨w, hw⟩) h
           (fun e => hzv (congrArg Subtype.val e)) (fun e => hzw (congrArg Subtype.val e))
@@ -286,10 +304,11 @@ theorem exists_replace {S : Set V} {att : V → V} (hatt : ∀ u ∈ S, att u �
     · rw [inter_comm, inter_comm {v, w}]
       exact hRP h' h hv' hw' u hu hv hw
     · by_cases hx : att u = att u'
-      · have hv'' : v' ∈ piece S att (att u) := hx ▸ hv'
-        have hw'' : w' ∈ piece S att (att u) := hx ▸ hw'
+      · have hv'' : v' ∈ S.attachedPiece att (att u) := hx ▸ hv'
+        have hw'' : w' ∈ S.attachedPiece att (att u) := hx ▸ hw'
         rw [hsegP u hu hv hw, hsegP u hu hv'' hw'', seg_mk, seg_mk]
-        have hne' : s((⟨v, hv⟩ : piece S att (att u)), ⟨w, hw⟩) ≠ s(⟨v', hv''⟩, ⟨w', hw''⟩) := by
+        have hne' :
+            s((⟨v, hv⟩ : S.attachedPiece att (att u)), ⟨w, hw⟩) ≠ s(⟨v', hv''⟩, ⟨w', hw''⟩) := by
           intro he
           apply hne
           simpa using congrArg (Sym2.map Subtype.val) he
@@ -313,7 +332,7 @@ theorem exists_replace {S : Set V} {att : V → V} (hatt : ∀ u ∈ S, att u �
     · by_cases hv : v ∈ S
       · refine Or.inr (Or.inr ⟨v, hv, ?_⟩)
         change q v ∈ _
-        rw [hqP v hv v (mem_piece_att hv)]
+        rw [hqP v hv v (mem_attachedPiece_att hv)]
         exact (E _).pos_mem_image _
       · exact Or.inl ⟨v, hv, (hqR v hv).symm⟩
     · induction e using Sym2.ind with

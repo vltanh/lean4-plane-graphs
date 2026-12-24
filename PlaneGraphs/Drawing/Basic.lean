@@ -1,6 +1,7 @@
 module
 
 public import PlaneGraphs.Drawing.Defs
+public import PlaneGraphs.Drawing.Straight
 public import Mathlib.Analysis.Convex.PathConnected
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
@@ -9,8 +10,12 @@ public import Mathlib.Topology.Algebra.Module.Basic
 
 /-! # Segments, polygons and the image of a straight-line plane drawing
 
+The segments, the image and the polygons of a drawing are those of its placement of the vertices
+(`PlaneGraphs/Drawing/Straight.lean`).
+
 * `SimpleGraph.PlaneDrawing.seg`: the segment of an edge.
-* `SimpleGraph.PlaneDrawing.image`: the points of the vertices and the segments of the edges.
+* `SimpleGraph.PlaneDrawing.image`: the points of the vertices and the segments of the edges;
+  `SimpleGraph.PlaneDrawing.mem_image`, `SimpleGraph.PlaneDrawing.image_eq`: its points.
 * `SimpleGraph.PlaneDrawing.polygon`: the union of the segments of the edges of a walk.
 * `SimpleGraph.PlaneDrawing.isCompact_seg`, `isConnected_seg`: segments are compact and connected.
 * `SimpleGraph.PlaneDrawing.seg_inter_seg_subset`: the segments of two distinct edges meet only in
@@ -31,22 +36,36 @@ namespace SimpleGraph.PlaneDrawing
 variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (D : G.PlaneDrawing)
 
 /-- The segment of an edge: for `s(u, v)`, the segment between the points of `u` and `v`. -/
-def seg : Sym2 V → Set ℂ :=
-  Sym2.lift ⟨fun u v => segment ℝ (D.pos u) (D.pos v), fun _ _ => segment_symm ℝ _ _⟩
+def seg : Sym2 V → Set ℂ := straightSeg D.pos
 
 @[simp]
 theorem seg_mk (u v : V) : D.seg s(u, v) = segment ℝ (D.pos u) (D.pos v) := rfl
 
 /-- The image of the drawing: the points of the vertices and the segments of the edges. -/
-def image : Set ℂ := range D.pos ∪ ⋃ e ∈ G.edgeSet, D.seg e
+protected def image : Set ℂ := G.straightImageOn D.pos univ
 
 theorem mem_image {z : ℂ} : z ∈ D.image ↔ (∃ v, D.pos v = z) ∨ ∃ e ∈ G.edgeSet, z ∈ D.seg e := by
-  simp only [image, mem_union, mem_range, mem_iUnion, exists_prop]
+  simp only [PlaneDrawing.image, straightImageOn, mem_union, Set.mem_image, mem_univ, true_and,
+    mem_ofPred_eq]
+  constructor
+  · rintro (⟨v, rfl⟩ | ⟨a, b, hab, hz⟩)
+    · exact Or.inl ⟨v, rfl⟩
+    · exact Or.inr ⟨s(a, b), hab, hz⟩
+  · rintro (⟨v, rfl⟩ | ⟨e, he, hz⟩)
+    · exact Or.inl ⟨v, rfl⟩
+    · induction e using Sym2.ind with
+      | _ a b => exact Or.inr ⟨a, b, he, hz⟩
 
-theorem pos_mem_image (v : V) : D.pos v ∈ D.image := Or.inl (mem_range_self v)
+/-- The image is the union of the points of the vertices and of the segments of the edges. -/
+theorem image_eq : D.image = range D.pos ∪ ⋃ e ∈ G.edgeSet, D.seg e := by
+  ext z
+  simp only [D.mem_image, mem_union, mem_range, mem_iUnion, exists_prop]
 
-theorem seg_subset_image {e : Sym2 V} (he : e ∈ G.edgeSet) : D.seg e ⊆ D.image :=
-  fun _ hz => Or.inr (mem_biUnion he hz)
+theorem pos_mem_image (v : V) : D.pos v ∈ D.image := apply_mem_straightImageOn (mem_univ v)
+
+theorem seg_subset_image {e : Sym2 V} (he : e ∈ G.edgeSet) : D.seg e ⊆ D.image := by
+  induction e using Sym2.ind with
+  | _ a b => exact segment_subset_straightImageOn (mem_univ a) (mem_univ b) he
 
 theorem convex_seg (e : Sym2 V) : Convex ℝ (D.seg e) := by
   induction e using Sym2.ind with
@@ -123,7 +142,7 @@ theorem disjoint_seg_seg {e e' : Sym2 V} (he : e ∈ G.edgeSet) (he' : e' ∈ G.
   exact h x hx hx'
 
 theorem isCompact_image [Finite V] : IsCompact D.image :=
-  (finite_range D.pos).isCompact.union
+  D.image_eq ▸ (finite_range D.pos).isCompact.union
     ((Set.toFinite G.edgeSet).isCompact_biUnion fun e _ => D.isCompact_seg e)
 
 theorem isClosed_image [Finite V] : IsClosed D.image :=
@@ -132,29 +151,28 @@ theorem isClosed_image [Finite V] : IsClosed D.image :=
 /-! ### The polygon of a walk -/
 
 /-- The union of the segments of the edges of a walk; for a cycle, its polygon. -/
-def polygon {u v : V} (p : G.Walk u v) : Set ℂ := ⋃ e ∈ p.edges, D.seg e
+def polygon {u v : V} (p : G.Walk u v) : Set ℂ := p.straightPolygon D.pos
 
 variable {u v w : V}
 
 @[simp]
-theorem polygon_nil : D.polygon (Walk.nil : G.Walk u u) = ∅ := by
-  simp only [polygon, Walk.edges_nil, List.not_mem_nil, iUnion_of_empty, iUnion_empty]
+theorem polygon_nil : D.polygon (Walk.nil : G.Walk u u) = ∅ := Walk.straightPolygon_nil
 
 theorem polygon_cons (h : G.Adj u v) (p : G.Walk v w) :
-    D.polygon (Walk.cons h p) = D.seg s(u, v) ∪ D.polygon p := by
-  simp only [polygon, Walk.edges_cons, List.mem_cons, iUnion_iUnion_eq_or_left]
+    D.polygon (Walk.cons h p) = D.seg s(u, v) ∪ D.polygon p :=
+  Walk.straightPolygon_cons h p
 
-theorem mem_polygon {p : G.Walk u v} {z : ℂ} : z ∈ D.polygon p ↔ ∃ e ∈ p.edges, z ∈ D.seg e := by
-  simp only [polygon, mem_iUnion, exists_prop]
+theorem mem_polygon {p : G.Walk u v} {z : ℂ} : z ∈ D.polygon p ↔ ∃ e ∈ p.edges, z ∈ D.seg e :=
+  Walk.mem_straightPolygon
 
 /-- Two walks with the same edges have the same polygon. -/
 theorem polygon_congr {u' v' : V} {p : G.Walk u v} {q : G.Walk u' v'}
-    (h : ∀ e, e ∈ p.edges ↔ e ∈ q.edges) : D.polygon p = D.polygon q := by
-  simp only [polygon, h]
+    (h : ∀ e, e ∈ p.edges ↔ e ∈ q.edges) : D.polygon p = D.polygon q :=
+  Walk.straightPolygon_congr h
 
 theorem polygon_append (p : G.Walk u v) (q : G.Walk v w) :
-    D.polygon (p.append q) = D.polygon p ∪ D.polygon q := by
-  simp only [polygon, Walk.edges_append, List.mem_append, iUnion_or, iUnion_union_distrib]
+    D.polygon (p.append q) = D.polygon p ∪ D.polygon q :=
+  Walk.straightPolygon_append p q
 
 theorem polygon_reverse (p : G.Walk u v) : D.polygon p.reverse = D.polygon p :=
   D.polygon_congr fun _ => by rw [Walk.edges_reverse, List.mem_reverse]
@@ -220,7 +238,7 @@ theorem isConnected_image (hG : G.Connected) : IsConnected D.image := by
 /-! ### Drawings of subgraphs -/
 
 /-- The drawing of `H` given by a copy of `H` in `G`: each vertex at the point of its image. -/
-def comap (f : Copy H G) : H.PlaneDrawing where
+protected def comap (f : Copy H G) : H.PlaneDrawing where
   pos := D.pos ∘ f
   injective := D.injective.comp f.injective
   notMem_segment := fun _ _ _ h hwu hwv =>
@@ -248,7 +266,8 @@ theorem image_comap_subset (f : Copy H G) : (D.comap f).image ⊆ D.image := by
     exact D.seg_subset_image (f.toHom.map_mem_edgeSet he) hze
 
 /-- The drawing of a subgraph of `G` on the same vertices. -/
-def restrict {G' : SimpleGraph V} (h : G' ≤ G) : G'.PlaneDrawing := D.comap (Copy.ofLE G' G h)
+protected def restrict {G' : SimpleGraph V} (h : G' ≤ G) : G'.PlaneDrawing :=
+  D.comap (Copy.ofLE G' G h)
 
 @[simp]
 theorem restrict_pos {G' : SimpleGraph V} (h : G' ≤ G) : (D.restrict h).pos = D.pos := rfl
@@ -261,13 +280,13 @@ theorem image_restrict_subset {G' : SimpleGraph V} (h : G' ≤ G) :
   D.image_comap_subset _
 
 /-- The drawing of the subgraph induced by `s`. -/
-def induce (s : Set V) : (G.induce s).PlaneDrawing := D.comap (Copy.induce G s)
+protected def induce (s : Set V) : (G.induce s).PlaneDrawing := D.comap (Copy.induce G s)
 
 @[simp]
 theorem induce_pos (s : Set V) (v : s) : (D.induce s).pos v = D.pos v := rfl
 
 /-- The drawing of a subgraph. -/
-def subgraph (G' : G.Subgraph) : G'.coe.PlaneDrawing := D.comap G'.coeCopy
+protected def subgraph (G' : G.Subgraph) : G'.coe.PlaneDrawing := D.comap G'.coeCopy
 
 @[simp]
 theorem subgraph_pos (G' : G.Subgraph) (v : G'.verts) : (D.subgraph G').pos v = D.pos v := rfl

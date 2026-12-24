@@ -31,6 +31,7 @@ SRC = 'PlaneGraphs'
 CHALLENGES = {
     'palomar/CactusDrawings/Challenge.lean': [
         ('Topology/Sector', ['ccwAngle', 'diskSector']),
+        ('Drawing/Straight', ['straightSeg', 'straightImageOn', 'straightPolygon']),
         ('Drawing/Defs', ['PlaneDrawing']),
         ('Drawing/Basic', ['seg', 'image', 'polygon']),
         ('Topology/Inside', ['inside', 'outside']),
@@ -98,7 +99,8 @@ def scopes(text: str, body: int) -> list[tuple[int, list[Scope]]]:
 
 def declaration(text: str, module: str, name: str) -> tuple[int, str]:
     """The place and the source of a declaration, docstring included."""
-    head = re.compile(r'^(?:@\[[^\n]*\]\s)?(?:noncomputable )?(?:def|structure|class|abbrev) '
+    head = re.compile(r'^(?:@\[[^\n]*\]\s)?(?:protected )?(?:noncomputable )?'
+                      r'(?:def|structure|class|abbrev) '
                       + re.escape(name) + r'(?=[\s:({\[])', re.M)
     found = list(head.finditer(text))
     if len(found) != 1:
