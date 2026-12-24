@@ -71,11 +71,11 @@ sources:
       - "Michael V. Lomonosov"
     id: "Studies in Discrete Optimization (A. A. Fridman, ed.), Nauka, Moscow, 1976, 290-306 (in Russian)"
     type: "paper"
-    location: "https://alexander-karzanov.net/ScannedOld/76_cactus_transl.pdf"
+    location: "https://alexander-karzanov.net/ScannedOld/76_syst-min-cuts_001.pdf"
     relationship: "background"
     note: >-
-      Section 7, in the Russian original (the English translation at the location ends with
-      Section 5): the regularization of a plane drawing, regular drawings, and the contour of a
+      Section 7 of the Russian original, a scan at the location (Karzanov's English translation,
+      https://alexander-karzanov.net/ScannedOld/76_cactus_transl.pdf, ends with Section 5): the regularization of a plane drawing, regular drawings, and the contour of a
       regular drawing of a cactus, the curve that bounds the drawing thickened and with the
       insides of its cycles filled, with one side for each edge of a cycle and two for each other
       edge. Cited for these notions; the proofs here are the library's own.
