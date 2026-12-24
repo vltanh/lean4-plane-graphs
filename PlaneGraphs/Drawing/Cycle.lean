@@ -124,7 +124,7 @@ theorem isSimpleClosedCurve_polygon {c : G.Walk u u} (hc : c.IsCycle) :
 /-- The polygon of a cycle is the image of the circle under an injective continuous map. -/
 theorem exists_circle_polygon {c : G.Walk u u} (hc : c.IsCycle) :
     ∃ f : Circle → ℂ, Continuous f ∧ Function.Injective f ∧ range f = D.polygon c :=
-  (D.isSimpleClosedCurve_polygon hc).exists_circle
+  exists_circle_of_isSimpleClosedCurve (D.isSimpleClosedCurve_polygon hc)
 
 /-! ### The inside and the outside of a cycle -/
 
@@ -151,28 +151,28 @@ theorem inside_union_outside (p : G.Walk u v) : D.inside p ∪ D.outside p = (D.
 variable {c : G.Walk u u}
 
 theorem isOpen_inside (hc : c.IsCycle) : IsOpen (D.inside c) :=
-  (D.isSimpleClosedCurve_polygon hc).isOpen_inside
+  isOpen_inside_of_isSimpleClosedCurve (D.isSimpleClosedCurve_polygon hc)
 
 theorem isConnected_inside (hc : c.IsCycle) : IsConnected (D.inside c) :=
-  (D.isSimpleClosedCurve_polygon hc).isConnected_inside
+  isConnected_inside_of_isSimpleClosedCurve (D.isSimpleClosedCurve_polygon hc)
 
 theorem isBounded_inside (hc : c.IsCycle) : Bornology.IsBounded (D.inside c) :=
-  (D.isSimpleClosedCurve_polygon hc).isBounded_inside
+  isBounded_inside_of_isSimpleClosedCurve (D.isSimpleClosedCurve_polygon hc)
 
 theorem frontier_inside (hc : c.IsCycle) : frontier (D.inside c) = D.polygon c :=
-  (D.isSimpleClosedCurve_polygon hc).frontier_inside
+  frontier_inside_of_isSimpleClosedCurve (D.isSimpleClosedCurve_polygon hc)
 
 theorem isOpen_outside (hc : c.IsCycle) : IsOpen (D.outside c) :=
-  (D.isSimpleClosedCurve_polygon hc).isOpen_outside
+  isOpen_outside_of_isSimpleClosedCurve (D.isSimpleClosedCurve_polygon hc)
 
 theorem isConnected_outside (hc : c.IsCycle) : IsConnected (D.outside c) :=
-  (D.isSimpleClosedCurve_polygon hc).isConnected_outside
+  isConnected_outside_of_isSimpleClosedCurve (D.isSimpleClosedCurve_polygon hc)
 
 theorem not_isBounded_outside (hc : c.IsCycle) : ¬ Bornology.IsBounded (D.outside c) :=
-  (D.isSimpleClosedCurve_polygon hc).not_isBounded_outside
+  not_isBounded_outside_of_isSimpleClosedCurve (D.isSimpleClosedCurve_polygon hc)
 
 theorem frontier_outside (hc : c.IsCycle) : frontier (D.outside c) = D.polygon c :=
-  (D.isSimpleClosedCurve_polygon hc).frontier_outside
+  frontier_outside_of_isSimpleClosedCurve (D.isSimpleClosedCurve_polygon hc)
 
 /-! ### Regular drawings -/
 

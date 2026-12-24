@@ -36,7 +36,7 @@ from pathlib import Path
 DOCS = ['README.md']
 # Namespaces in which the documents name declarations without their prefix: the first one that
 # declares a name wins.
-NAMESPACES = ['SimpleGraph.PlaneDrawing', 'SimpleGraph', 'Complex', 'Janiszewski']
+NAMESPACES = ['SimpleGraph.PlaneDrawing', 'SimpleGraph', 'Complex', 'Set', 'PlaneGraphs']
 NAMESPACES_BY_DIR = {}
 # Top-level module names: the library's and the Palomar entries'.
 MODULE_ROOTS = ('PlaneGraphs', 'CactusDrawings')

@@ -14,16 +14,17 @@ domains of the Jordan curve theorem.
 * `Set.inside`, `Set.outside`.
 * `IsPreconnected.subset_inside`, `IsPreconnected.subset_outside`: a connected set off `J` that
   meets the inside (the outside) lies in it.
-* `Janiszewski.IsSimpleClosedCurve.exists_circle`: a simple closed curve is the image of the circle
+* `Set.exists_circle_of_isSimpleClosedCurve`: a simple closed curve is the image of the circle
   under an injective continuous map.
-* `Janiszewski.IsSimpleClosedCurve.isOpen_inside`, `isConnected_inside`, `isBounded_inside`,
-  `frontier_inside`, and the same for the outside, which is unbounded: the Jordan curve theorem in
-  terms of the inside and the outside.
+* `Set.isOpen_inside_of_isSimpleClosedCurve`, `Set.isConnected_inside_of_isSimpleClosedCurve`,
+  `Set.isBounded_inside_of_isSimpleClosedCurve`, `Set.frontier_inside_of_isSimpleClosedCurve`, and
+  the same for the outside, which is unbounded: the Jordan curve theorem in terms of the inside and
+  the outside.
 
 ## References
 
 * The definitions follow J. Harrison's `inside` and `outside` in the HOL Light library
-  `Multivariate/topology.ml`.
+  `Multivariate/paths.ml`.
 * The Jordan curve theorem is ContinuumTheory's `exists_compl_range_circle_eq_union`.
 -/
 
@@ -82,12 +83,14 @@ theorem IsPreconnected.subset_outside (hK : IsPreconnected K) (hKJ : Disjoint K 
     (hzo : z ∈ J.outside) : K ⊆ J.outside := fun _ hw =>
   ⟨hKJ.subset_compl_right hw, (hK.connectedComponentIn_compl_eq hKJ hz hw).symm ▸ hzo.2⟩
 
-namespace Janiszewski.IsSimpleClosedCurve
+namespace Set
+
+open Janiszewski
 
 variable {J : Set ℂ}
 
 /-- A simple closed curve is the image of the circle under an injective continuous map. -/
-theorem exists_circle (hJ : IsSimpleClosedCurve J) :
+theorem exists_circle_of_isSimpleClosedCurve (hJ : IsSimpleClosedCurve J) :
     ∃ f : Circle → ℂ, Continuous f ∧ Function.Injective f ∧ range f = J := by
   obtain ⟨p, q, A, B, hA, hB, hAB, rfl⟩ := hJ
   have hA' := hA.preimage_val (M := A ∪ B) subset_union_left
@@ -105,11 +108,11 @@ theorem exists_circle (hJ : IsSimpleClosedCurve J) :
 
 /-- The inside and the outside of a simple closed curve are the two domains of the Jordan curve
 theorem: the component in the complement of a point off the curve is the domain that contains it. -/
-theorem jordan (hJ : IsSimpleClosedCurve J) :
+theorem inside_outside_of_isSimpleClosedCurve (hJ : IsSimpleClosedCurve J) :
     IsOpen J.inside ∧ IsConnected J.inside ∧ IsOpen J.outside ∧ IsConnected J.outside ∧
       frontier J.inside = J ∧ frontier J.outside = J ∧ Bornology.IsBounded J.inside ∧
       ¬ Bornology.IsBounded J.outside := by
-  obtain ⟨f, hf, hi, rfl⟩ := hJ.exists_circle
+  obtain ⟨f, hf, hi, rfl⟩ := exists_circle_of_isSimpleClosedCurve hJ
   obtain ⟨U, V, hUo, hUc, hVo, hVc, hUV, hUVc, hUf, hVf, hUb, hVb⟩ :=
     exists_compl_range_circle_eq_union hf hi
   -- The component of a point of `U` (of `V`) in the complement of the curve is `U` (is `V`).
@@ -142,25 +145,34 @@ theorem jordan (hJ : IsSimpleClosedCurve J) :
   rw [hin, hout]
   exact ⟨hUo, hUc, hVo, hVc, hUf, hVf, hUb, hVb⟩
 
-theorem isOpen_inside (hJ : IsSimpleClosedCurve J) : IsOpen J.inside := hJ.jordan.1
+theorem isOpen_inside_of_isSimpleClosedCurve (hJ : IsSimpleClosedCurve J) : IsOpen J.inside :=
+  (inside_outside_of_isSimpleClosedCurve hJ).1
 
-theorem isConnected_inside (hJ : IsSimpleClosedCurve J) : IsConnected J.inside := hJ.jordan.2.1
+theorem isConnected_inside_of_isSimpleClosedCurve (hJ : IsSimpleClosedCurve J) :
+    IsConnected J.inside :=
+  (inside_outside_of_isSimpleClosedCurve hJ).2.1
 
-theorem isBounded_inside (hJ : IsSimpleClosedCurve J) : Bornology.IsBounded J.inside :=
-  hJ.jordan.2.2.2.2.2.2.1
+theorem isBounded_inside_of_isSimpleClosedCurve (hJ : IsSimpleClosedCurve J) :
+    Bornology.IsBounded J.inside :=
+  (inside_outside_of_isSimpleClosedCurve hJ).2.2.2.2.2.2.1
 
-theorem frontier_inside (hJ : IsSimpleClosedCurve J) : frontier J.inside = J :=
-  hJ.jordan.2.2.2.2.1
+theorem frontier_inside_of_isSimpleClosedCurve (hJ : IsSimpleClosedCurve J) :
+    frontier J.inside = J :=
+  (inside_outside_of_isSimpleClosedCurve hJ).2.2.2.2.1
 
-theorem isOpen_outside (hJ : IsSimpleClosedCurve J) : IsOpen J.outside := hJ.jordan.2.2.1
+theorem isOpen_outside_of_isSimpleClosedCurve (hJ : IsSimpleClosedCurve J) : IsOpen J.outside :=
+  (inside_outside_of_isSimpleClosedCurve hJ).2.2.1
 
-theorem isConnected_outside (hJ : IsSimpleClosedCurve J) : IsConnected J.outside :=
-  hJ.jordan.2.2.2.1
+theorem isConnected_outside_of_isSimpleClosedCurve (hJ : IsSimpleClosedCurve J) :
+    IsConnected J.outside :=
+  (inside_outside_of_isSimpleClosedCurve hJ).2.2.2.1
 
-theorem not_isBounded_outside (hJ : IsSimpleClosedCurve J) : ¬ Bornology.IsBounded J.outside :=
-  hJ.jordan.2.2.2.2.2.2.2
+theorem not_isBounded_outside_of_isSimpleClosedCurve (hJ : IsSimpleClosedCurve J) :
+    ¬ Bornology.IsBounded J.outside :=
+  (inside_outside_of_isSimpleClosedCurve hJ).2.2.2.2.2.2.2
 
-theorem frontier_outside (hJ : IsSimpleClosedCurve J) : frontier J.outside = J :=
-  hJ.jordan.2.2.2.2.2.1
+theorem frontier_outside_of_isSimpleClosedCurve (hJ : IsSimpleClosedCurve J) :
+    frontier J.outside = J :=
+  (inside_outside_of_isSimpleClosedCurve hJ).2.2.2.2.2.1
 
-end Janiszewski.IsSimpleClosedCurve
+end Set

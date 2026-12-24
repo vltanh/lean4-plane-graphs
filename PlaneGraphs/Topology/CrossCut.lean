@@ -13,7 +13,7 @@ Janiszewski space; the inside of `J` is a Jordan domain of the sphere, as it is 
 
 * `OnePoint.closure_image_coe`, `OnePoint.frontier_image_coe`: the closure and the frontier in the
   one-point compactification of a set with compact closure.
-* `Janiszewski.IsSimpleClosedCurve.exists_split_inside`: the theorem on theta curves in the plane.
+* `Set.exists_split_inside_of_isSimpleClosedCurve`: the theorem on theta curves in the plane.
 * `Complex.halfDisk_subset_or`: where a set `L` that parts an open set into two open sets is, near a
   point of the frontier of both, a straight line through the point, the two open half-disks at the
   point lie in different parts.
@@ -50,7 +50,9 @@ theorem frontier_image_coe (hU : IsCompact (closure U)) (hUo : IsOpen U) :
 
 end OnePoint
 
-namespace Janiszewski.IsSimpleClosedCurve
+namespace Set
+
+open Janiszewski
 
 variable {J : Set ℂ}
 
@@ -59,8 +61,8 @@ inside of a simple closed curve `J`: its ends lie on `J` and its other points in
 is the union of two arcs `A₁` and `A₂` from `p` to `q` that meet only in their ends, and the inside
 of `J` without `L` is the union of two disjoint connected open sets, bounded by `L ∪ A₁` and by
 `L ∪ A₂`. -/
-theorem exists_split_inside (hJ : IsSimpleClosedCurve J) {L : Set ℂ} {p q : ℂ} (hp : p ∈ J)
-    (hq : q ∈ J) (hL : IsArc L p q) (hLJ : L \ {p, q} ⊆ J.inside) :
+theorem exists_split_inside_of_isSimpleClosedCurve (hJ : IsSimpleClosedCurve J) {L : Set ℂ}
+    {p q : ℂ} (hp : p ∈ J) (hq : q ∈ J) (hL : IsArc L p q) (hLJ : L \ {p, q} ⊆ J.inside) :
     ∃ A₁ A₂ D₁ D₂ : Set ℂ, IsArc A₁ p q ∧ IsArc A₂ p q ∧ A₁ ∩ A₂ = {p, q} ∧ A₁ ∪ A₂ = J ∧
       IsOpen D₁ ∧ IsConnected D₁ ∧ IsOpen D₂ ∧ IsConnected D₂ ∧ Disjoint D₁ D₂ ∧
       D₁ ∪ D₂ = J.inside \ L ∧ frontier D₁ = L ∪ A₁ ∧ frontier D₂ = L ∪ A₂ := by
@@ -71,15 +73,17 @@ theorem exists_split_inside (hJ : IsSimpleClosedCurve J) {L : Set ℂ} {p q : �
   have := hX.locallyConnected
   let := TopologicalSpace.metrizableSpaceMetric (OnePoint ℂ)
   obtain ⟨A₁, A₂, h₁, h₂, hI, hU⟩ := hJ.exists_arcs hp hq hL.ne
-  have hcl : IsCompact (closure J.inside) := hJ.isBounded_inside.isCompact_closure
+  have hcl : IsCompact (closure J.inside) :=
+    (isBounded_inside_of_isSimpleClosedCurve hJ).isCompact_closure
   -- The inside of `J` is a Jordan domain of the sphere, with frontier `J`.
   have hfr : frontier (c '' J.inside) = c '' J := by
-    rw [OnePoint.frontier_image_coe hcl hJ.isOpen_inside, hJ.frontier_inside]
+    rw [OnePoint.frontier_image_coe hcl (isOpen_inside_of_isSimpleClosedCurve hJ),
+      frontier_inside_of_isSimpleClosedCurve hJ]
   have hD : IsJordanDomain (c '' J.inside) := by
-    refine ⟨hc.isOpenMap _ hJ.isOpen_inside,
-      hJ.isConnected_inside.image _ hc.continuous.continuousOn, ?_⟩
+    refine ⟨hc.isOpenMap _ (isOpen_inside_of_isSimpleClosedCurve hJ),
+      (isConnected_inside_of_isSimpleClosedCurve hJ).image _ hc.continuous.continuousOn, ?_⟩
     rw [hfr]
-    obtain ⟨f, hf, hi, hfJ⟩ := hJ.exists_circle
+    obtain ⟨f, hf, hi, hfJ⟩ := exists_circle_of_isSimpleClosedCurve hJ
     rw [← hfJ, ← range_comp]
     exact isSimpleClosedCurve_range (hc.continuous.comp hf) (hc.injective.comp hi)
   have hcut : IsCut (c '' J.inside) (c '' L) (c '' A₁) (c '' A₂) (c p) (c q) := by
@@ -108,7 +112,7 @@ theorem exists_split_inside (hJ : IsSimpleClosedCurve J) {L : Set ℂ} {p q : �
   · rw [hfr', hs.frontier_left, ← image_union, preimage_image_eq _ hc.injective]
   · rw [hfr', hs.frontier_right, ← image_union, preimage_image_eq _ hc.injective]
 
-end Janiszewski.IsSimpleClosedCurve
+end Set
 
 namespace Complex
 

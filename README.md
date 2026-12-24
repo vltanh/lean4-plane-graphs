@@ -27,8 +27,8 @@ Notation and conventions:
   the vertices at distinct points `D.pos v` and each edge on the segment between the points of its
   ends, so that a segment contains no other vertex and two segments meet at most in a common end;
   [`SimpleGraph.PlaneDrawing.image`](PlaneGraphs/Drawing/Basic.lean#L41) is the union of the points and the segments;
-- the inside ([`Set.inside`](PlaneGraphs/Topology/Inside.lean#L40)) of a set `J` is the set of the points off `J` whose component in
-  the complement of `J` is bounded, and the outside ([`Set.outside`](PlaneGraphs/Topology/Inside.lean#L44)) the set of those whose component
+- the inside ([`Set.inside`](PlaneGraphs/Topology/Inside.lean#L41)) of a set `J` is the set of the points off `J` whose component in
+  the complement of `J` is bounded, and the outside ([`Set.outside`](PlaneGraphs/Topology/Inside.lean#L45)) the set of those whose component
   is unbounded, as in HOL Light; [`SimpleGraph.PlaneDrawing.inside`](PlaneGraphs/Drawing/Cycle.lean#L133) `c` is that of the polygon of a
   cycle `c`, the union of the segments of its edges;
 - a drawing is regular ([`SimpleGraph.PlaneDrawing.IsRegular`](PlaneGraphs/Drawing/Cycle.lean#L180)) when no point of it lies inside a cycle;
@@ -59,7 +59,7 @@ result uses; the arguments are described in the module docstrings and under [Met
 | Iterating the next neighbour counterclockwise from one neighbour of a vertex reaches every neighbour | [`SimpleGraph.PlaneDrawing.exists_iterate_nextCCW_eq`](PlaneGraphs/Drawing/Rotation.lean#L73) | | [`Drawing/Rotation`](PlaneGraphs/Drawing/Rotation.lean) |
 | Near a vertex of a cycle, the two edges of the cycle cut a small disk into two sectors, one inside the cycle and one outside | [`SimpleGraph.PlaneDrawing.exists_diskSector_subset_inside`](PlaneGraphs/Drawing/Local.lean#L374) | | [`Drawing/Local`](PlaneGraphs/Drawing/Local.lean) |
 | Drawings of two sets of vertices in disjoint regions, joined by segments that meet each region only at their ends, glue to a drawing of the union, regular when the parts are | [`SimpleGraph.IsPlaneOn.union`](PlaneGraphs/Drawing/OnSet.lean#L207), [`SimpleGraph.IsRegularOn.union`](PlaneGraphs/Drawing/OnSet.lean#L305) | | [`Drawing/OnSet`](PlaneGraphs/Drawing/OnSet.lean) |
-| Theta curves: an arc across the inside of a simple closed curve `J` in the plane splits it into two connected open sets, bounded by the arc and the two arcs of `J` between its ends | [`Janiszewski.IsSimpleClosedCurve.exists_split_inside`](PlaneGraphs/Topology/CrossCut.lean#L62) | | [`Topology/CrossCut`](PlaneGraphs/Topology/CrossCut.lean) |
+| Theta curves: an arc across the inside of a simple closed curve `J` in the plane splits it into two connected open sets, bounded by the arc and the two arcs of `J` between its ends | [`Set.exists_split_inside_of_isSimpleClosedCurve`](PlaneGraphs/Topology/CrossCut.lean#L64) | | [`Topology/CrossCut`](PlaneGraphs/Topology/CrossCut.lean) |
 | A set and its inside lie in every set that contains the set and whose complement is connected and unbounded; a point from which a ray avoids a set is not inside it | [`Set.inside_subset_of_compl`](PlaneGraphs/Topology/SectorComplement.lean#L37), [`Set.notMem_inside_of_ray`](PlaneGraphs/Topology/Cone.lean#L336) | | [`Topology/SectorComplement`](PlaneGraphs/Topology/SectorComplement.lean), [`Topology/Cone`](PlaneGraphs/Topology/Cone.lean) |
 
 ### Cactus graphs and their drawings
@@ -88,7 +88,7 @@ contour at distance `ε` has the properties [`SimpleGraph.PlaneDrawing.ContourPr
 
 | Property | Lean | Module |
 | --- | --- | --- |
-| It is a simple closed curve, the image of the circle under an injective continuous map, and misses the drawing | [`SimpleGraph.PlaneDrawing.IsContourScale.isSimpleClosedCurve`](PlaneGraphs/Cactus/Contour/Simple.lean#L276), [`SimpleGraph.PlaneDrawing.IsContourScale.disjoint_image`](PlaneGraphs/Cactus/Contour/Simple.lean#L326) | [`Cactus/Contour/Simple`](PlaneGraphs/Cactus/Contour/Simple.lean) |
+| It is a simple closed curve, the image of the circle under an injective continuous map, and misses the drawing | [`SimpleGraph.PlaneDrawing.IsContourScale.isSimpleClosedCurve`](PlaneGraphs/Cactus/Contour/Simple.lean#L278), [`SimpleGraph.PlaneDrawing.IsContourScale.disjoint_image`](PlaneGraphs/Cactus/Contour/Simple.lean#L328) | [`Cactus/Contour/Simple`](PlaneGraphs/Cactus/Contour/Simple.lean) |
 | Every point of it is within `ε` of the drawing; the drawing and the inside of every cycle lie inside it, and it lies outside every cycle | [`SimpleGraph.PlaneDrawing.IsContourScale.exists_image_near`](PlaneGraphs/Cactus/Contour/Inside.lean#L236), [`SimpleGraph.PlaneDrawing.IsContourScale.image_subset_inside`](PlaneGraphs/Cactus/Contour/Inside.lean#L459), [`SimpleGraph.PlaneDrawing.IsContourScale.inside_subset_inside`](PlaneGraphs/Cactus/Contour/Inside.lean#L557), [`SimpleGraph.PlaneDrawing.IsContourScale.contour_subset_outside`](PlaneGraphs/Cactus/Contour/Inside.lean#L529) | [`Cactus/Contour/Inside`](PlaneGraphs/Cactus/Contour/Inside.lean) |
 | It is made of the offset segments of the outer darts and of arcs of radius `ε` around the vertices | the fields `offsetSeg_eq` and `cornerArc_subset` of the structure | [`Cactus/Contour/Main`](PlaneGraphs/Cactus/Contour/Main.lean) |
 | Each vertex `v` has a point `markPoint v` on it, injective in `v`, and the segment from `v` to it meets the contour only there and the drawing only in `v` | [`SimpleGraph.PlaneDrawing.IsContourScale.segment_markPoint_inter_contour`](PlaneGraphs/Cactus/Contour/Mark.lean#L234), [`SimpleGraph.PlaneDrawing.IsContourScale.segment_markPoint_inter_image`](PlaneGraphs/Cactus/Contour/Mark.lean#L242) | [`Cactus/Contour/Mark`](PlaneGraphs/Cactus/Contour/Mark.lean) |

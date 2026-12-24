@@ -29,7 +29,7 @@ contour and contains points of the drawing: it lies inside the contour.
 ## References
 
 * The Jordan curve theorem, for the contour and for the cycles, is ContinuumTheory's
-  `exists_compl_range_circle_eq_union`, through `Janiszewski.IsSimpleClosedCurve.frontier_inside`.
+  `exists_compl_range_circle_eq_union`, through `Set.frontier_inside_of_isSimpleClosedCurve`.
 -/
 
 @[expose] public noncomputable section
@@ -480,7 +480,7 @@ theorem IsContourScale.image_subset_inside [Nontrivial V] (hG : G.IsCactus) :
   have hm := harc (γ / 2) (by linarith) (by linarith)
   obtain ⟨ρ, hρ, hball⟩ := hs.exists_ball_polar k hγ
   have hfr : p + e * (ε * exp ((γ / 2 : ℝ) * I)) ∈ closure (D.contour T ε).inside := by
-    rw [← hJ.frontier_inside] at hm
+    rw [← frontier_inside_of_isSimpleClosedCurve hJ] at hm
     exact frontier_subset_closure hm
   obtain ⟨z, hzin, hzd⟩ := Metric.mem_closure_iff.1 hfr ρ hρ
   obtain ⟨s, θ, hs1, hs2, hθ1, hθ2, rfl⟩ := hball z (by rw [mem_ball, dist_comm]; exact hzd)

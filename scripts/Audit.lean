@@ -71,7 +71,7 @@ meta def mainResults : List Name :=
    ``SimpleGraph.PlaneDrawing.IsRegular.sameCycle_of_isOuterDart,
    ``SimpleGraph.PlaneDrawing.IsRegular.exists_contourProperties,
    ``SimpleGraph.PlaneDrawing.isSimpleClosedCurve_polygon,
-   ``Janiszewski.IsSimpleClosedCurve.exists_split_inside,
+   ``Set.exists_split_inside_of_isSimpleClosedCurve,
    ``SimpleGraph.isCactus_iff_subsingleton_inter,
    ``SimpleGraph.IsCactus.isEmpty_subdivision_complete,
    ``SimpleGraph.IsCactus.isEmpty_subdivision_bipartite,

@@ -123,7 +123,7 @@ theorem IsRegular.exists_contourProperties (hG : G.IsCactus) (hD : D.IsRegular) 
   have hs := h ε hε hεε₀
   refine
     { isSimpleClosedCurve := hs.isSimpleClosedCurve
-      exists_circle := hs.isSimpleClosedCurve.exists_circle
+      exists_circle := exists_circle_of_isSimpleClosedCurve hs.isSimpleClosedCurve
       disjoint_image := hs.disjoint_image
       image_subset_inside := hs.image_subset_inside hG
       inside_subset_inside := fun _ _ hc => hs.inside_subset_inside hG hc

@@ -12,7 +12,7 @@ the vertices, pieces of distinct edges are farther apart than `δ − 2 ε`, and
 of one edge are `2 ε` apart. The pieces miss the drawing, which near a vertex meets no gap and away
 from the vertices is at distance at least `ε` from them.
 
-* `Janiszewski.isSimpleClosedCurve_iUnion`: a cyclic chain of arcs is a simple closed curve.
+* `PlaneGraphs.isSimpleClosedCurve_iUnion`: a cyclic chain of arcs is a simple closed curve.
 * `SimpleGraph.PlaneDrawing.IsContourScale.isSimpleClosedCurve`: the contour is a simple closed
   curve.
 * `SimpleGraph.PlaneDrawing.IsContourScale.disjoint_image`: the contour misses the drawing.
@@ -23,7 +23,9 @@ from the vertices is at distance at least `ε` from them.
 open Set Metric Complex
 open scoped Real
 
-namespace Janiszewski
+namespace PlaneGraphs
+
+open Janiszewski
 
 variable {X : Type*} [TopologicalSpace X] [T2Space X]
 
@@ -131,7 +133,7 @@ theorem isSimpleClosedCurve_iUnion {N : ℕ} (hN : 2 ≤ N) {Q : ZMod N → Set 
         have : k.val = N - 1 := by omega
         rwa [← this, hk]
 
-end Janiszewski
+end PlaneGraphs
 
 namespace SimpleGraph.PlaneDrawing
 
@@ -276,7 +278,7 @@ theorem IsContourScale.contourPiece_inter {j k : ZMod T.len} (hjk : j ≠ k) :
 theorem IsContourScale.isSimpleClosedCurve :
     Janiszewski.IsSimpleClosedCurve (D.contour T ε) := by
   rw [contour_eq_iUnion]
-  exact Janiszewski.isSimpleClosedCurve_iUnion T.two_le_len hs.offsetStart_injective
+  exact PlaneGraphs.isSimpleClosedCurve_iUnion T.two_le_len hs.offsetStart_injective
     hs.isArc_contourPiece fun j k hjk => hs.contourPiece_inter hjk
 
 /-- The pieces of the contour miss the drawing. -/

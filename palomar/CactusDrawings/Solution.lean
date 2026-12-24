@@ -66,7 +66,8 @@ theorem exists_contour {V : Type*} [Finite V] [Nontrivial V] {G : SimpleGraph V}
   have hηε : η ≤ ε := (half_le_self (lt_min hε hε₀).le).trans (min_le_left _ _)
   have hηε₀ : η < ε₀ := (half_lt_self (lt_min hε hε₀)).trans_le (min_le_right _ _)
   have hs := hscale η hη0 hηε₀
-  obtain ⟨f, hf, hfi, hrange⟩ := (hs.isSimpleClosedCurve (T := T)).exists_circle
+  obtain ⟨f, hf, hfi, hrange⟩ :=
+    exists_circle_of_isSimpleClosedCurve (hs.isSimpleClosedCurve (T := T))
   refine ⟨f, hf, hfi, ?_⟩
   rw [hrange]
   refine ⟨hs.disjoint_image, fun z hz => ?_, hs.image_subset_inside hG,
