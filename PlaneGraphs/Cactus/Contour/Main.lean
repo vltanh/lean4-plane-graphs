@@ -44,6 +44,9 @@ offset segments and arcs of radius `ε`, with a point `markPoint v` joined to ea
 segment, and with cross-cuts through the bridges and through pairs of edges of a cycle. -/
 structure ContourProperties (T : D.OuterTour) (ε : ℝ) : Prop where
   isSimpleClosedCurve : Janiszewski.IsSimpleClosedCurve (D.contour T ε)
+  /-- The contour is the image of the circle under an injective continuous map. This follows from
+  `isSimpleClosedCurve` by `Set.exists_circle_of_isSimpleClosedCurve`, and is a field for direct
+  use. -/
   exists_circle : ∃ f : Circle → ℂ, Continuous f ∧ Function.Injective f ∧
     range f = D.contour T ε
   disjoint_image : Disjoint (D.contour T ε) D.image
@@ -71,8 +74,7 @@ structure ContourProperties (T : D.OuterTour) (ε : ℝ) : Prop where
   segments. It misses the segment from the head of each dart of the outer face walk to the end of
   its offset segment, and near the middle, it is the line through the middle perpendicular to the
   edge. -/
-  crossCut_bridge : ∀ ⦃u v : V⦄, G.Adj u v →
-    (∀ ⦃w : V⦄ (c : G.Walk w w), c.IsCycle → s(u, v) ∉ c.edges) →
+  crossCut_bridge : ∀ ⦃u v : V⦄, G.Adj u v → G.IsBridge s(u, v) →
     IsArc (segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u)) (D.offsetMid ε u v)
         (D.offsetMid ε v u) ∧
       segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u) ∩ D.contour T ε =

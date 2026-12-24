@@ -19,8 +19,8 @@ once, on the outer side.
 
 * `SimpleGraph.PlaneDrawing.IsInnerDart`, `SimpleGraph.PlaneDrawing.IsOuterDart`.
 * `SimpleGraph.PlaneDrawing.facePerm`: the face permutation of the darts.
-* `SimpleGraph.PlaneDrawing.IsRegular.isInnerDart_facePerm_iff`: in a regular drawing of a cactus,
-  the face permutation maps inner darts to inner darts and outer darts to outer darts.
+* `SimpleGraph.PlaneDrawing.IsRegular.isInnerDart_facePerm_iff`: in a regular drawing of a finite
+  graph, the face permutation maps inner darts to inner darts and outer darts to outer darts.
 * `SimpleGraph.PlaneDrawing.isOuterDart_of_isBridge`,
   `SimpleGraph.PlaneDrawing.IsRegular.isOuterDart_iff_isInnerDart`,
   `SimpleGraph.PlaneDrawing.IsRegular.isOuterDart_or_isOuterDart`: both darts of a bridge are outer,
@@ -238,7 +238,7 @@ private theorem isInnerDart_facePerm_of (hD : D.IsRegular) {d : G.Dart}
     (h : D.IsInnerDart d.fst d.snd) : D.IsInnerDart (D.facePerm d).fst (D.facePerm d).snd :=
   hD.isInnerDart_nextCCW h
 
-/-- In a regular drawing of a cactus, the face permutation preserves inner darts, in both
+/-- In a regular drawing of a finite graph, the face permutation preserves inner darts, in both
 directions: it maps the finite set of inner darts into itself injectively, hence onto itself. -/
 theorem IsRegular.isInnerDart_facePerm_iff (hD : D.IsRegular) (d : G.Dart) :
     D.IsInnerDart (D.facePerm d).fst (D.facePerm d).snd ↔ D.IsInnerDart d.fst d.snd := by

@@ -7,11 +7,11 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 /-! # The polygon of a cycle, its inside and its outside
 
 In a straight-line plane drawing, the segments of the edges of a path form an arc, and those of a
-cycle a simple closed curve, the polygon of the cycle. By the Jordan curve theorem its complement
+cycle a simple closed curve, the polygon of the cycle (`SimpleGraph.PlaneDrawing.polygon`, in
+`PlaneGraphs/Drawing/Basic.lean`). By the Jordan curve theorem its complement
 is the disjoint union of its inside, a bounded connected open set, and its outside, an unbounded
 connected open set, each with the polygon as frontier.
 
-* `SimpleGraph.PlaneDrawing.polygon`: the union of the segments of the edges of a walk.
 * `SimpleGraph.PlaneDrawing.isArc_polygon`: the polygon of a path is an arc between the points of
   its ends.
 * `SimpleGraph.PlaneDrawing.isSimpleClosedCurve_polygon`,

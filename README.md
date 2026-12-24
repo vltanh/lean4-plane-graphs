@@ -69,21 +69,21 @@ result uses; the arguments are described in the module docstrings and under [Met
 | A connected graph is a cactus if and only if two cycles with distinct subgraphs share at most one vertex | [`SimpleGraph.isCactus_iff_subsingleton_inter`](PlaneGraphs/Cactus/Defs.lean#L107) | Harary, Uhlenbeck 1953 | [`Cactus/Defs`](PlaneGraphs/Cactus/Defs.lean) |
 | A connected induced subgraph of a cactus is a cactus | [`SimpleGraph.IsCactus.induce`](PlaneGraphs/Cactus/Induce.lean#L20) | | [`Cactus/Induce`](PlaneGraphs/Cactus/Induce.lean) |
 | A cactus has no subdivision of `K₅` and none of `K₃,₃` | [`SimpleGraph.IsCactus.isEmpty_subdivision_complete`](PlaneGraphs/Subdivision.lean#L364), [`SimpleGraph.IsCactus.isEmpty_subdivision_bipartite`](PlaneGraphs/Subdivision.lean#L372) | Kuratowski 1930 | [`Subdivision`](PlaneGraphs/Subdivision.lean) |
-| A finite cactus has a regular drawing with a given vertex at a given point `p` and every other point of the drawing in a given open wedge at `p`, of any opening angle less than `π` and any radius | [`SimpleGraph.IsCactus.exists_isRegular_image_subset_openWedge`](PlaneGraphs/Cactus/Wedge.lean#L184); without the wedge: [`SimpleGraph.IsCactus.exists_isRegular`](PlaneGraphs/Cactus/Wedge.lean#L205) | | [`Cactus/Wedge`](PlaneGraphs/Cactus/Wedge.lean) |
+| A finite cactus has a regular drawing with a given vertex at a given point `p` and every other point of the drawing in a given open wedge at `p`, of any opening angle less than `π` and any radius | [`SimpleGraph.IsCactus.exists_isRegular_image_subset_openWedge`](PlaneGraphs/Cactus/Wedge.lean#L182); without the wedge: [`SimpleGraph.IsCactus.exists_isRegular`](PlaneGraphs/Cactus/Wedge.lean#L203) | | [`Cactus/Wedge`](PlaneGraphs/Cactus/Wedge.lean) |
 | In a regular drawing, the two edges of a cycle at a vertex are consecutive counterclockwise, and the gap between them inside the cycle meets no point of the drawing | [`SimpleGraph.PlaneDrawing.IsRegular.exists_gap_subset_inside`](PlaneGraphs/Cactus/Defs.lean#L165) | | [`Cactus/Defs`](PlaneGraphs/Cactus/Defs.lean) |
 
 ### The outer face walk
 
 | Theorem | Lean | Source | Module |
 | --- | --- | --- | --- |
-| In a regular drawing of a cactus, the face permutation maps inner darts to inner darts | [`SimpleGraph.PlaneDrawing.IsRegular.isInnerDart_facePerm_iff`](PlaneGraphs/Cactus/Tour.lean#L243) | Edmonds 1960 | [`Cactus/Tour`](PlaneGraphs/Cactus/Tour.lean) |
+| In a regular drawing of a finite graph, the face permutation maps inner darts to inner darts | [`SimpleGraph.PlaneDrawing.IsRegular.isInnerDart_facePerm_iff`](PlaneGraphs/Cactus/Tour.lean#L243) | Edmonds 1960 | [`Cactus/Tour`](PlaneGraphs/Cactus/Tour.lean) |
 | Both darts of a bridge are outer; in a regular drawing of a cactus, a dart of an edge of a cycle is outer if and only if the opposite dart is inner | [`SimpleGraph.PlaneDrawing.isOuterDart_of_isBridge`](PlaneGraphs/Cactus/Tour.lean#L266), [`SimpleGraph.PlaneDrawing.IsRegular.isOuterDart_iff_isInnerDart`](PlaneGraphs/Cactus/Tour.lean#L317) | | [`Cactus/Tour`](PlaneGraphs/Cactus/Tour.lean) |
 | In a regular drawing of a finite cactus, the outer darts form a single orbit of the face permutation; with at least two vertices, the drawing has an outer face walk | [`SimpleGraph.PlaneDrawing.IsRegular.sameCycle_of_isOuterDart`](PlaneGraphs/Cactus/Tour.lean#L518), [`SimpleGraph.PlaneDrawing.IsRegular.nonempty_outerTour`](PlaneGraphs/Cactus/Tour.lean#L537) | Edmonds 1960; Mohar, Thomassen 2001 | [`Cactus/Tour`](PlaneGraphs/Cactus/Tour.lean) |
 
 ### The contour
 
 For a regular drawing of a finite cactus with at least two vertices and an outer face walk `T`,
-[`SimpleGraph.PlaneDrawing.IsRegular.exists_contourProperties`](PlaneGraphs/Cactus/Contour/Main.lean#L118) gives an `ε₀ > 0` such that for every `0 < ε < ε₀` the
+[`SimpleGraph.PlaneDrawing.IsRegular.exists_contourProperties`](PlaneGraphs/Cactus/Contour/Main.lean#L120) gives an `ε₀ > 0` such that for every `0 < ε < ε₀` the
 contour at distance `ε` has the properties [`SimpleGraph.PlaneDrawing.ContourProperties`](PlaneGraphs/Cactus/Contour/Main.lean#L45):
 
 | Property | Lean | Module |

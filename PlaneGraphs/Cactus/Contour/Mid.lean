@@ -325,8 +325,7 @@ in the middle of the bridge, misses the segment from the head of each dart of th
 the end of its offset segment, and near the middle is the line through the middle perpendicular to
 the bridge. -/
 theorem IsContourScale.crossCut_bridge [Nontrivial V] (hG : G.IsCactus)
-    {u v : V} (huv : G.Adj u v)
-    (hb : ∀ ⦃w : V⦄ (c : G.Walk w w), c.IsCycle → s(u, v) ∉ c.edges) :
+    {u v : V} (huv : G.Adj u v) (hb : G.IsBridge s(u, v)) :
     IsArc (segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u)) (D.offsetMid ε u v)
         (D.offsetMid ε v u) ∧
       segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u) ∩ D.contour T ε =
@@ -343,7 +342,7 @@ theorem IsContourScale.crossCut_bridge [Nontrivial V] (hG : G.IsCactus)
   have hε := hs.eps_pos
   have houter : ∀ a b : V, s(a, b) = s(u, v) → D.IsOuterDart a b := by
     rintro a b hab ⟨w, c, hc, he, -⟩
-    exact hb c hc (hab ▸ he)
+    exact hb.notMem_edges_of_isCycle hc (hab ▸ he)
   obtain ⟨k, hk⟩ := T.surj u v huv (houter u v rfl)
   obtain ⟨k', hk'⟩ := T.surj v u huv.symm (houter v u Sym2.eq_swap)
   have hu : u = (T.dart k).1 := by rw [hk]

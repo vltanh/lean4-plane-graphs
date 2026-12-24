@@ -118,15 +118,13 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- Every set of vertices of a finite cactus connected by its inside edges is cone drawable from
 each of its vertices, and segment drawable along every path whose edges lie on no cycle inside
-it. -/
-theorem IsCactus.drawable [Finite V] (hG : G.IsCactus) (n : ℕ) :
-    ∀ s : Set V, s.ncard = n →
-      (∀ r, G.ConnectedOn s r → G.ConeDrawable s r) ∧
+it. The proof is by strong induction on the number of vertices of the set. -/
+theorem IsCactus.drawable [Finite V] (hG : G.IsCactus) (s : Set V) :
+    (∀ r, G.ConnectedOn s r → G.ConeDrawable s r) ∧
       (∀ x y (P : G.Walk x y), x ≠ y → P.IsPath → (∀ w ∈ P.support, w ∈ s) →
         (∀ e ∈ P.edges, G.NoCycleOn s e) → G.ConnectedOn s x → G.SegmentDrawable s x y) := by
-  induction n using Nat.strong_induction_on with
+  induction hs : s.ncard using Nat.strong_induction_on generalizing s with
   | _ n ih =>
-  intro s hs
   have hlt : ∀ t : Set V, t ⊆ s → ∀ w ∈ s, w ∉ t → t.ncard < n := fun t hts w hws hwt =>
     hs ▸ Set.ncard_lt_ncard (Set.ssubset_iff_subset_ne.2 ⟨hts, fun h => hwt (h ▸ hws)⟩)
   refine ⟨fun r hconn => ?_, fun x y P hxy hP hPs hPno hconn => ?_⟩
@@ -174,7 +172,7 @@ theorem IsCactus.drawable [Finite V] (hG : G.IsCactus) (n : ℕ) :
 /-- The vertices of a finite cactus are cone drawable from each vertex. -/
 theorem IsCactus.coneDrawable_univ [Finite V] (hG : G.IsCactus) (r : V) :
     G.ConeDrawable univ r :=
-  (hG.drawable _ univ rfl).1 r
+  (hG.drawable univ).1 r
     ⟨mem_univ r, fun w _ => by
       rw [spanningCoe_induce_top, spanningCoe_induce_univ]; exact hG.connected.preconnected r w⟩
 
