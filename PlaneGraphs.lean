@@ -24,6 +24,7 @@ public import PlaneGraphs.Drawing.Local
 public import PlaneGraphs.Drawing.OnSet
 public import PlaneGraphs.Drawing.Replace
 public import PlaneGraphs.Drawing.Rotation
+public import PlaneGraphs.Drawing.Straight
 public import PlaneGraphs.Subdivision
 public import PlaneGraphs.Topology.Cone
 public import PlaneGraphs.Topology.CrossCut
