@@ -14,6 +14,10 @@ point and the drawing only in the vertex.
 * `SimpleGraph.PlaneDrawing.IsContourScale.mem_contour_gap`: the contour in a gap.
 * `SimpleGraph.PlaneDrawing.OuterTour.exists_snd_eq`: every vertex is the head of a dart of the
   outer face walk.
+* `SimpleGraph.PlaneDrawing.IsContourScale.segment_cornerIn_inter_contour`,
+  `SimpleGraph.PlaneDrawing.IsContourScale.segment_cornerIn_inter_image`,
+  `SimpleGraph.PlaneDrawing.IsContourScale.segment_cornerIn_subset`: the segment from the head of a
+  dart to the end of its offset segment.
 * `SimpleGraph.PlaneDrawing.IsContourScale.segment_markPoint_inter_contour`,
   `SimpleGraph.PlaneDrawing.IsContourScale.segment_markPoint_inter_image`: the segment to the marked
   point.
@@ -180,6 +184,23 @@ theorem IsContourScale.segment_cornerIn_inter_image (k : ZMod T.len) :
   have hmem := hs.segment_cornerIn_mem k hl0 hl1
   rw [real_smul, ← mul_assoc, mul_comm (l : ℂ), mul_assoc] at hzi
   exact Set.disjoint_left.1 (hs.disjoint_gap (T.adj k).symm) hmem.2 hzi
+
+omit hs in
+/-- The end of the offset segment of a dart of the outer face walk is a point of the contour. -/
+theorem cornerIn_mem_contour (ε : ℝ) (k : ZMod T.len) :
+    D.cornerIn ε (T.dart k).2 (T.dart k).1 ∈ D.contour T ε := by
+  rw [contour_eq_iUnion, mem_iUnion]
+  exact ⟨k, Or.inl (right_mem_segment ℝ _ _)⟩
+
+/-- The segment from the head of a dart of the outer face walk to the end of its offset segment
+lies near the head. -/
+theorem IsContourScale.segment_cornerIn_subset (k : ZMod T.len) :
+    segment ℝ (D.pos (T.dart k).2) (D.cornerIn ε (T.dart k).2 (T.dart k).1) ⊆
+      ball (D.pos (T.dart k).2) (r / 4) := by
+  refine (convex_ball _ _).segment_subset (mem_ball_self (by linarith [hs.pos])) ?_
+  have := (hs.segment_cornerIn_mem k one_pos le_rfl).1
+  rw [cornerIn_eq_head]
+  rwa [ofReal_one, one_mul] at this
 
 /-- The marked points lie near their vertices, and are pairwise distinct. -/
 theorem IsContourScale.markPoint_mem_ball [Nontrivial V] (hG : G.IsCactus) (hD : D.IsRegular)

@@ -321,9 +321,10 @@ theorem IsContourScale.offsetMid_mem_contour (k : ZMod T.len) :
 
 /-- The cross-cut of a bridge: the segment across it at its middle, between its two offset
 segments, meets the contour in its two ends, lies inside the contour otherwise, meets the drawing
-in the middle of the bridge, misses the segments of the marked points, and near the middle is the
-line through the middle perpendicular to the bridge. -/
-theorem IsContourScale.crossCut_bridge [Nontrivial V] (hG : G.IsCactus) (hD : D.IsRegular)
+in the middle of the bridge, misses the segment from the head of each dart of the outer face walk to
+the end of its offset segment, and near the middle is the line through the middle perpendicular to
+the bridge. -/
+theorem IsContourScale.crossCut_bridge [Nontrivial V] (hG : G.IsCactus)
     {u v : V} (huv : G.Adj u v)
     (hb : ∀ ⦃w : V⦄ (c : G.Walk w w), c.IsCycle → s(u, v) ∉ c.edges) :
     IsArc (segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u)) (D.offsetMid ε u v)
@@ -334,8 +335,8 @@ theorem IsContourScale.crossCut_bridge [Nontrivial V] (hG : G.IsCactus) (hD : D.
         {D.offsetMid ε u v, D.offsetMid ε v u} ⊆ (D.contour T ε).inside ∧
       segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u) ∩ D.image =
         {midpoint ℝ (D.pos u) (D.pos v)} ∧
-      (∀ w, Disjoint (segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u))
-        (segment ℝ (D.pos w) (D.markPoint T ε w))) ∧
+      (∀ j, Disjoint (segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u))
+        (segment ℝ (D.pos (T.dart j).2) (D.cornerIn ε (T.dart j).2 (T.dart j).1))) ∧
       ∃ ρ > 0, ∀ z ∈ ball (midpoint ℝ (D.pos u) (D.pos v)) ρ,
         (z ∈ segment ℝ (D.offsetMid ε u v) (D.offsetMid ε v u) ↔
           ((z - midpoint ℝ (D.pos u) (D.pos v)) * conj (D.pos v - D.pos u)).re = 0) := by
@@ -401,14 +402,14 @@ theorem IsContourScale.crossCut_bridge [Nontrivial V] (hG : G.IsCactus) (hD : D.
       refine ⟨?_, D.seg_subset_image (T.adj k) (midpoint_mem_seg k)⟩
       rw [hseg]
       exact ⟨0, ⟨by linarith, hε.le⟩, by simp⟩
-  · intro w
+  · intro j
     rw [Set.disjoint_left]
     intro z hzs hzw
     rw [hseg] at hzs
     obtain ⟨σ, ⟨h1, h2⟩, rfl⟩ := hzs
     have hσ : |σ| ≤ ε := abs_le.2 ⟨h1, h2⟩
-    have h := hs.dist_mid_ge k (ζ := σ * I) (by rw [hζ]; linarith [hs.eps_lt]) w
-    have := hs.segment_markPoint_subset (T := T) hG hD w hzw
+    have h := hs.dist_mid_ge k (ζ := σ * I) (by rw [hζ]; linarith [hs.eps_lt]) (T.dart j).2
+    have := hs.segment_cornerIn_subset j hzw
     rw [mem_ball] at this
     linarith [hs.pos]
 
